@@ -7,7 +7,7 @@ services:
       - queue:/data
   app: &app
     build: .
-    env_file: .env
+    env_file: backend/.env
     environment:
       REDIS_URL: redis://redis:6379
       PORT: 4180

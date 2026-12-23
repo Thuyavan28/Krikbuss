@@ -1,5 +1,5 @@
 import { rosters, clubXI } from '../../shared/roster.ts'
-import 'dotenv/config'
+import './env.ts'
 import mongoose, { Schema } from 'mongoose'
 import { randomBytes } from 'node:crypto'
 import { mkdirSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
@@ -25,9 +25,10 @@ if (prod)
     if (!env[key]) throw Error('Missing ' + key)
 if (prod && !env.GEMINI_API_KEY?.trim() && !env.GEMINI_API_KEY_FALLBACK?.trim())
   throw Error('Missing Gemini credentials')
+const localDir = resolve(import.meta.dirname, '../../.local')
 if (!prod) {
-  mkdirSync('.local', { recursive: true })
-  const f = '.local/keys.json'
+  mkdirSync(localDir, { recursive: true })
+  const f = resolve(localDir, 'keys.json')
   if (!existsSync(f))
     writeFileSync(
       f,
@@ -210,7 +211,7 @@ export async function connect() {
   let uri = env.MONGODB_URI
   if (!uri) {
     const { MongoMemoryReplSet } = await import('mongodb-memory-server-core')
-    const dbPath = resolve('.local/mongo')
+    const dbPath = resolve(localDir, 'mongo')
     mkdirSync(dbPath, { recursive: true })
     const local = await MongoMemoryReplSet.create({
       binary: { version: '8.2.6' },

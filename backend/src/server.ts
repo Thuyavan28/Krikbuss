@@ -1,5 +1,6 @@
 import { createServer } from 'node:http'
 import { resolve } from 'node:path'
+import { existsSync } from 'node:fs'
 import express from 'express'
 import { connect, disconnect, env, log, prod } from './db.ts'
 import { hub } from './hub.ts'
@@ -20,14 +21,16 @@ const app = api(rooms.publish, async () => ({
   mode: gateway ? 'Gateway' : 'Producer',
 }))
 server.on('request', app)
-let vite: import('vite').ViteDevServer | undefined
-if (prod || process.argv.includes('--built')) {
-  app.use(express.static('dist'))
-  app.get('/{*path}', (_, res) => res.sendFile(resolve('dist/index.html')))
-} else {
-  const { createServer: createVite } = await import('vite')
-  vite = await createVite({ server: { middlewareMode: true, hmr: false } })
-  app.use(vite.middlewares)
+const uiDir = resolve(import.meta.dirname, '../../frontend/dist')
+let closeUI: (() => Promise<void>) | undefined
+if (process.argv.includes('--built') || (prod && existsSync(resolve(uiDir, 'index.html')))) {
+  app.use(express.static(uiDir))
+  app.get('/{*path}', (_, res) => res.sendFile('index.html', { root: uiDir }))
+} else if (!prod && process.argv.includes('--ui')) {
+  const { createDevUI } = await import(new URL('../../frontend/dev.ts', import.meta.url).href)
+  const ui = await createDevUI()
+  app.use(ui.middlewares)
+  closeUI = () => ui.close()
 }
 let busy = false
 async function produce() {
@@ -48,7 +51,7 @@ server.listen(port, prod ? '0.0.0.0' : '127.0.0.1', () => log.info({ port }, 'Kr
 async function stop() {
   clearInterval(timer)
   server.close()
-  await vite?.close()
+  await closeUI?.()
   await work.close()
   await rooms.close()
   await disconnect()

@@ -1,4 +1,4 @@
-import 'dotenv/config'
+import '../backend/src/env.ts'
 import request from 'supertest'
 import { randomUUID } from 'node:crypto'
 import { MongoMemoryReplSet } from 'mongodb-memory-server-core'

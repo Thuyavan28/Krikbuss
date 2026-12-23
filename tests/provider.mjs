@@ -1,11 +1,11 @@
 // Opt-in live check. Only the synthetic fixture and public sample question go to Gemini.
-import 'dotenv/config'
+import '../backend/src/env.ts'
 import { MongoMemoryReplSet } from 'mongodb-memory-server-core'
 import { advance, initial } from '../backend/src/engine.ts'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
-for (const f of readdirSync('dist/assets').filter((x) => x.endsWith('.js'))) {
-  const text = readFileSync('dist/assets/' + f, 'utf8')
+for (const f of readdirSync('frontend/dist/assets').filter((x) => x.endsWith('.js'))) {
+  const text = readFileSync('frontend/dist/assets/' + f, 'utf8')
   for (const field of [
     'GEMINI_API_KEY',
     'GEMINI_API_KEY_FALLBACK',

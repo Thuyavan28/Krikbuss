@@ -24,7 +24,7 @@ const server = createServer(
   api(
     async () => {},
     async () => ({}),
-  ).use(express.static('dist')),
+  ).use(express.static('frontend/dist')),
 )
 let ctx
 try {

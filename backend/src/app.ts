@@ -25,9 +25,13 @@ import { moderate, moderation, answer, type Publish } from './ai.ts'
 import { ready, moderationStatus } from './gemini.ts'
 import { subscription } from './jobs.ts'
 export const port = Number(env.PORT || 4180)
-export const origins = (
-  env.FRONTEND_URL || 'http://localhost:' + port + ',http://127.0.0.1:' + port
-).split(',')
+const localOrigins = [port, 5173, 4173].flatMap((p) => [
+  'http://localhost:' + p,
+  'http://127.0.0.1:' + p,
+])
+export const origins = env.FRONTEND_URL
+  ? env.FRONTEND_URL.split(',').map((origin) => origin.trim())
+  : localOrigins
 export function api(publish: Publish, metrics: () => Promise<object>) {
   const app = express()
   app.use(

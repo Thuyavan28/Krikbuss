@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" width="960" height="320" role="img" aria-labelledby="title desc">
+  <title id="title">Krikbuzz Live | Over 16</title>
+  <desc id="desc">An illustrated over from Mumbai against Chennai. A single, a dot, four, two, a wicket and six take Mumbai from 128 for 3 to 141 for 4.</desc>
+  <style>
+    text{font-family:Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}
+    .state{opacity:0}
+    .s6{opacity:1}
+    @media (prefers-reduced-motion:no-preference){
+    .s0{animation:step0 12s linear infinite}
+    @keyframes step0{0%,9.9%{opacity:1}10%,100%{opacity:0}}
+    .s1{animation:step1 12s linear infinite}
+    @keyframes step1{0%,9.9%{opacity:0}10%,21.9%{opacity:1}22%,100%{opacity:0}}
+    .s2{animation:step2 12s linear infinite}
+    @keyframes step2{0%,21.9%{opacity:0}22%,33.9%{opacity:1}34%,100%{opacity:0}}
+    .s3{animation:step3 12s linear infinite}
+    @keyframes step3{0%,33.9%{opacity:0}34%,45.9%{opacity:1}46%,100%{opacity:0}}
+    .s4{animation:step4 12s linear infinite}
+    @keyframes step4{0%,45.9%{opacity:0}46%,57.9%{opacity:1}58%,100%{opacity:0}}
+    .s5{animation:step5 12s linear infinite}
+    @keyframes step5{0%,57.9%{opacity:0}58%,69.9%{opacity:1}70%,100%{opacity:0}}
+    .s6{animation:step6 12s linear infinite}
+    @keyframes step6{0%,69.9%{opacity:0}70%,99.9%{opacity:1}100%{opacity:1}}
+    .delivery{animation-duration:12s;animation-timing-function:linear;animation-iteration-count:infinite}
+    .d0 .shot{stroke-dasharray:1;animation:shot0 12s ease-out infinite}
+    @keyframes shot0{0%,9%{stroke-dashoffset:1}13%,100%{stroke-dashoffset:0}}
+    .d1 .shot{stroke-dasharray:1;animation:shot1 12s ease-out infinite}
+    @keyframes shot1{0%,21%{stroke-dashoffset:1}25%,100%{stroke-dashoffset:0}}
+    .d2 .shot{stroke-dasharray:1;animation:shot2 12s ease-out infinite}
+    @keyframes shot2{0%,33%{stroke-dashoffset:1}37%,100%{stroke-dashoffset:0}}
+    .d3 .shot{stroke-dasharray:1;animation:shot3 12s ease-out infinite}
+    @keyframes shot3{0%,45%{stroke-dashoffset:1}49%,100%{stroke-dashoffset:0}}
+    .d5 .shot{stroke-dasharray:1;animation:shot5 12s ease-out infinite}
+    @keyframes shot5{0%,69%{stroke-dashoffset:1}73%,100%{stroke-dashoffset:0}}
+    .d0{animation-name:ball0}
+    @keyframes ball0{0%,9%{opacity:0}10%,100%{opacity:1}}
+    .d1{animation-name:ball1}
+    @keyframes ball1{0%,21%{opacity:0}22%,100%{opacity:1}}
+    .d2{animation-name:ball2}
+    @keyframes ball2{0%,33%{opacity:0}34%,100%{opacity:1}}
+    .d3{animation-name:ball3}
+    @keyframes ball3{0%,45%{opacity:0}46%,100%{opacity:1}}
+    .d4{animation-name:ball4}
+    @keyframes ball4{0%,57%{opacity:0}58%,100%{opacity:1}}
+    .d5{animation-name:ball5}
+    @keyframes ball5{0%,69%{opacity:0}70%,100%{opacity:1}}
+    }
+  </style>
+  <rect width="960" height="320" rx="18" fill="#0b192e"/>
+  <path d="M606 0H942Q960 0 960 18V302Q960 320 942 320H487Z" fill="#102640"/>
+  <g fill="none" stroke="#23435c">
+    <circle cx="748" cy="147" r="231"/><circle cx="748" cy="147" r="208"/><circle cx="748" cy="147" r="185"/>
+  </g>
+  <g fill="#ffffff">
+  <g transform="translate(50 39) skewX(-11)">
+    <path d="M0 0h11v29H0zM15 0h11v29H15zM30 0h11v29H30z" fill="#f4f76b"/>
+    <text x="54" y="29" textLength="216" lengthAdjust="spacingAndGlyphs" font-size="40" font-weight="900" letter-spacing="-1.5">KRIKBUZZ</text>
+    <rect x="288" y="0" rx="4" width="76" height="30" fill="#f4f76b"/>
+    <text x="326" y="22" text-anchor="middle" font-size="20" font-weight="900" fill="#0b192e">LIVE</text>
+  </g>
+  <text x="47" y="113" font-size="19" fill="#a8d8ea" font-weight="700" letter-spacing="2">MUM vs CHE  /  SIMULATED T20</text>
+  <g stroke="#3c566f" stroke-width="2" fill="none"><circle cx="72" cy="262" r="22"/><circle cx="134" cy="262" r="22"/><circle cx="196" cy="262" r="22"/><circle cx="258" cy="262" r="22"/><circle cx="320" cy="262" r="22"/><circle cx="382" cy="262" r="22"/></g>
+  <g transform="translate(748 147)">
+    <circle r="126" fill="#14344e" stroke="#426881" stroke-width="2"/>
+    <circle r="116" fill="none" stroke="#a8d8ea" stroke-width="2" stroke-dasharray="2 6"/>
+    <circle r="105" fill="#19415a" stroke="#a8d8ea" stroke-width="2"/>
+    <rect x="-48" y="-67" width="96" height="134" rx="48" stroke="#769eb2" stroke-dasharray="5 5" fill="none"/>
+    <rect x="-10" y="-27" width="20" height="54" fill="#618da4"/>
+    <path d="M-14-20H14M-14 20H14M-5-24H5M-5 24H5" stroke="white" stroke-width="2"/>
+  </g>
+  <g class="state s0">
+    <text x="44" y="206" font-size="88" font-weight="900" letter-spacing="-4">128/3</text>
+    <text x="302" y="201" font-size="32" font-weight="600" fill="#a8d8ea">15.0 ov</text>
+    <text x="748" y="294" fill="#f4f76b" font-size="17" letter-spacing="2" text-anchor="middle" font-weight="800">OVER 16</text>
+  </g>
+  <g class="state s1">
+    <text x="44" y="206" font-size="88" font-weight="900" letter-spacing="-4">129/3</text>
+    <text x="302" y="201" font-size="32" font-weight="600" fill="#a8d8ea">15.1 ov</text>
+    <text x="748" y="294" fill="#f4f76b" font-size="17" letter-spacing="2" text-anchor="middle" font-weight="800">SINGLE</text>
+  </g>
+  <g class="state s2">
+    <text x="44" y="206" font-size="88" font-weight="900" letter-spacing="-4">129/3</text>
+    <text x="302" y="201" font-size="32" font-weight="600" fill="#a8d8ea">15.2 ov</text>
+    <text x="748" y="294" fill="#f4f76b" font-size="17" letter-spacing="2" text-anchor="middle" font-weight="800">DOT BALL</text>
+  </g>
+  <g class="state s3">
+    <text x="44" y="206" font-size="88" font-weight="900" letter-spacing="-4">133/3</text>
+    <text x="302" y="201" font-size="32" font-weight="600" fill="#a8d8ea">15.3 ov</text>
+    <text x="748" y="294" fill="#f4f76b" font-size="17" letter-spacing="2" text-anchor="middle" font-weight="800">FOUR</text>
+  </g>
+  <g class="state s4">
+    <text x="44" y="206" font-size="88" font-weight="900" letter-spacing="-4">135/3</text>
+    <text x="302" y="201" font-size="32" font-weight="600" fill="#a8d8ea">15.4 ov</text>
+    <text x="748" y="294" fill="#f4f76b" font-size="17" letter-spacing="2" text-anchor="middle" font-weight="800">TWO RUNS</text>
+  </g>
+  <g class="state s5">
+    <text x="44" y="206" font-size="88" font-weight="900" letter-spacing="-4">135/4</text>
+    <text x="302" y="201" font-size="32" font-weight="600" fill="#a8d8ea">15.5 ov</text>
+    <text x="748" y="294" fill="#f4f76b" font-size="17" letter-spacing="2" text-anchor="middle" font-weight="800">BOWLED</text>
+  </g>
+  <g class="state s6">
+    <text x="44" y="206" font-size="88" font-weight="900" letter-spacing="-4">141/4</text>
+    <text x="302" y="201" font-size="32" font-weight="600" fill="#a8d8ea">16.0 ov</text>
+    <text x="748" y="294" fill="#f4f76b" font-size="17" letter-spacing="2" text-anchor="middle" font-weight="800">SIX</text>
+  </g>
+  <g class="delivery d0" fill="#dff2fa">
+    <circle cx="72" cy="262" r="23"/>
+    <text x="72" y="270" font-size="23" font-weight="800" fill="#0b192e" text-anchor="middle">1</text>
+    <path class="shot" pathLength="1" d="M748 140L695 161" stroke="#dff2fa" stroke-width="3.5" stroke-linecap="round"/><circle cx="695" cy="161" r="5"/>
+  </g>
+  <g class="delivery d1" fill="#dff2fa">
+    <circle cx="134" cy="262" r="23"/>
+    <text x="134" y="270" font-size="23" font-weight="800" fill="#0b192e" text-anchor="middle">0</text>
+    <path class="shot" pathLength="1" d="M748 140L748 127" stroke="#dff2fa" stroke-width="3.5" stroke-linecap="round"/><circle cx="748" cy="127" r="5"/>
+  </g>
+  <g class="delivery d2" fill="#a8d8ea">
+    <circle cx="196" cy="262" r="23"/>
+    <text x="196" y="270" font-size="23" font-weight="800" fill="#0b192e" text-anchor="middle">4</text>
+    <path class="shot" pathLength="1" d="M748 140L849 115" stroke="#a8d8ea" stroke-width="3.5" stroke-linecap="round"/><circle cx="849" cy="115" r="5"/>
+  </g>
+  <g class="delivery d3" fill="#dff2fa">
+    <circle cx="258" cy="262" r="23"/>
+    <text x="258" y="270" font-size="23" font-weight="800" fill="#0b192e" text-anchor="middle">2</text>
+    <path class="shot" pathLength="1" d="M748 140L706 83" stroke="#dff2fa" stroke-width="3.5" stroke-linecap="round"/><circle cx="706" cy="83" r="5"/>
+  </g>
+  <g class="delivery d4" fill="#f5a3af">
+    <circle cx="320" cy="262" r="23"/>
+    <text x="320" y="270" font-size="23" font-weight="800" fill="#0b192e" text-anchor="middle">W</text>
+    <path d="M741 133l14 14m-14 0 14-14" stroke="#f5a3af" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <g class="delivery d5" fill="#f4f76b">
+    <circle cx="382" cy="262" r="23"/>
+    <text x="382" y="270" font-size="23" font-weight="800" fill="#0b192e" text-anchor="middle">6</text>
+    <path class="shot" pathLength="1" d="M748 140L827 236" stroke="#f4f76b" stroke-width="3.5" stroke-linecap="round"/><circle cx="827" cy="236" r="5"/>
+  </g>
+  </g>
+</svg>

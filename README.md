@@ -1,5 +1,7 @@
 # Krikbuss
 
+![Illustrated over 16. Mumbai go from 128 for 3 to 141 for 4 against Chennai, with a single, a dot, four, two, a wicket and six.](docs/over.svg)
+
 **KRIKBUZZ LIVE** is a real-time cricket app for a simulated T20 series. Watch a chase, predict the next over, and reopen a finished match to see which deliveries changed the result.
 
 [Quick start](#quick-start) · [Match centre](#match-centre) · [System design](#system-design) · [Source map](#source-map) · [API](#api) · [Testing](#testing) · [Deployment](#deployment)

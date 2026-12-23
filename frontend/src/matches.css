@@ -1,0 +1,542 @@
+.directoryMain {
+  padding-block: 22px 75px;
+}
+.directory {
+  max-width: 830px;
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--surface);
+  border-radius: 14px;
+  border: 1px solid var(--border);
+}
+.scheduleBar {
+  background: var(--navy);
+  color: white;
+}
+.scheduleTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px 5px;
+}
+.scheduleTitle h1 {
+  font: 650 23px/1.2 Space;
+  letter-spacing: -0.035em;
+  margin: 0;
+  flex: 1;
+}
+.scheduleTitle > a,
+.matchesBack,
+.fixtureBell {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  width: 44px;
+  flex: none;
+  border-radius: 50%;
+}
+.scheduleTitle > a,
+.matchesBack {
+  margin-left: -10px;
+}
+.scheduleTitle svg,
+.fixtureBell svg {
+  width: 20px;
+  height: 20px;
+}
+.scheduleTitle .fixtureBell {
+  margin-right: -9px;
+}
+.fixtureBell[aria-pressed='true'] {
+  color: var(--navy);
+  background: var(--ice);
+}
+.scheduleBar .fixtureBell[aria-pressed='true'] {
+  color: var(--navy);
+  background: var(--lemon);
+}
+.scheduleBar nav {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  align-items: stretch;
+}
+.scheduleBar nav a {
+  flex: 1 0 auto;
+  justify-content: center;
+  position: relative;
+  min-height: 46px;
+  padding: 0 14px;
+  color: var(--blue);
+  font: 550 13px/1.3 Inter;
+  letter-spacing: 0.02em;
+  text-align: center;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+}
+.scheduleBar nav a[aria-current='page'] {
+  font-weight: 750;
+  color: var(--lemon);
+}
+.scheduleBar nav a[aria-current='page']:after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--lemon);
+  border-radius: 4px 4px 0 0;
+}
+.scheduleBar :is(a, button):hover {
+  background: #ffffff14;
+}
+.scheduleBar :focus-visible {
+  outline: 2px solid white;
+  outline-offset: -4px;
+}
+
+.matchHub {
+  max-width: none;
+  background: var(--soft);
+  overflow: clip;
+  --gutter: clamp(12px, 3vw, 26px);
+}
+.matchHub .scheduleBar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+.matchHub .fixtureList :is(a, button) {
+  scroll-margin-block: 120px 80px;
+}
+.matchHub .scheduleTitle {
+  padding-inline: var(--gutter);
+}
+.matchHub .scheduleBar nav a {
+  flex: 1 0 0;
+  padding-inline: 4px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 14px;
+  font-weight: 650;
+}
+.matchHub .scheduleBar nav a span {
+  font-size: 10px;
+  min-width: 17px;
+  background: #ffffff18;
+  color: inherit;
+  border-radius: 5px;
+  padding: 2px 4px;
+}
+.matchHub .scheduleBar nav a[aria-current] span {
+  background: var(--lemon);
+  color: var(--navy);
+}
+.seriesBand,
+.fixtureMeta,
+.scheduleTime,
+.rowAward,
+.resultVenue,
+.fixtureMeta span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.seriesBand {
+  justify-content: space-between;
+  padding: 18px var(--gutter) 13px;
+}
+.seriesBand h2 {
+  gap: 8px;
+  font-size: clamp(16px, 3.7vw, 21px);
+  letter-spacing: -0.03em;
+}
+.seriesBand h2 svg {
+  width: 17px;
+  height: 17px;
+}
+.seriesBand > span {
+  color: var(--sub);
+  font-size: 12px;
+}
+.fixtureList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 14px;
+  padding: 0 var(--gutter) var(--gutter);
+}
+.fixtureList > :not(.matchRow) {
+  grid-column: 1/-1;
+}
+.liveFixture {
+  display: block;
+}
+.fixtureStatus {
+  margin-left: auto;
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: var(--lemon);
+  color: var(--navy);
+  font: 800 10px/1.2 Inter;
+  letter-spacing: 0.04em;
+}
+.liveSide > span,
+.liveSide > small {
+  display: block;
+  color: var(--sub);
+  font: 650 19px/24px Space;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.battingSide > span {
+  color: var(--ink);
+  font-weight: 700;
+}
+.liveSide span small,
+.liveSide > small {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--sub);
+}
+.liveFixture:hover {
+  color: var(--ink);
+}
+.liveFixture:hover .scoreLine {
+  background: var(--blue);
+  color: var(--navy);
+}
+.liveFixture,
+.fixtureCard,
+.resultCard {
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  min-width: 0;
+}
+.fixtureSides {
+  display: grid;
+  grid-template-columns: 1fr 27px 1fr;
+  align-items: center;
+}
+.fixtureSides > strong {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  font: 650 clamp(14px, 3.8vw, 19px)/1.2 Space;
+  letter-spacing: -0.025em;
+}
+.fixtureSides > strong:nth-child(2) {
+  grid-column: 3;
+}
+.fixtureSides i:not(.crest) {
+  grid-column: 2;
+  grid-row: 1;
+  text-transform: uppercase;
+  font: 700 17px Barlow;
+  color: var(--sub);
+}
+.fixtureMeta svg,
+.resultVenue svg {
+  flex: none;
+}
+@media (min-width: 1001px) {
+  .matchHub .scheduleTitle .fixtureBell {
+    display: none;
+  }
+}
+.fixtureCard,
+.resultCard {
+  position: relative;
+}
+.fixtureCard > a,
+.resultCard > a {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  height: 100%;
+  justify-content: space-between;
+  gap: 0;
+}
+.fixtureMeta {
+  padding: 14px 15px 0;
+  color: var(--sub);
+  font-size: 12px;
+  font-weight: 500;
+  gap: 9px;
+}
+.fixtureCard .fixtureMeta {
+  padding-right: 51px;
+}
+.fixtureMeta b {
+  white-space: nowrap;
+  color: var(--ink);
+  font: 700 13px Space;
+}
+.fixtureMeta span {
+  gap: 4px;
+  border-left: 1px solid var(--border);
+  padding-left: 9px;
+}
+.fixtureMeta > svg {
+  margin-left: auto;
+}
+.fixtureCard .fixtureBell {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  color: var(--sub);
+}
+.fixtureCard .fixtureBell[aria-pressed='true'] {
+  color: var(--ink);
+}
+.fixtureSides {
+  padding: 17px 9px 18px;
+  text-align: center;
+}
+.fixtureSides .crest {
+  width: 36px;
+}
+.fixtureSides > strong {
+  font-size: 15px;
+  gap: 8px;
+}
+.scheduleTime,
+.rowAward {
+  background: var(--ice);
+  padding: 11px 15px;
+  font-size: 12px;
+  color: var(--ink);
+}
+.scheduleTime svg {
+  flex: none;
+}
+.scheduleTime svg:last-child,
+.rowAward strong {
+  margin-left: auto;
+}
+.resultCard .pair {
+  margin: 15px 16px 11px;
+  gap: 10px;
+}
+.resultCard .pair > div {
+  font: 650 16px Space;
+  gap: 9px;
+}
+.resultCard .crest {
+  width: 28px;
+}
+.resultCard .pair strong {
+  font-size: 22px;
+}
+.resultCard .pair small {
+  font-size: 11px;
+  color: var(--sub);
+}
+.resultLine {
+  margin: 0 16px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.resultVenue {
+  padding: 6px 16px 13px;
+  color: var(--sub);
+  font-size: 12px;
+  font-weight: 450;
+}
+.liveFixture:focus-visible,
+.fixtureList :is(.fixtureCard, .resultCard):has(> a:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+@media (min-width: 800px) {
+  .matchHub .scheduleTitle {
+    padding-top: 16px;
+  }
+}
+@media (max-width: 420px) {
+  .matchHub .scheduleBar nav a {
+    font-size: 12px;
+    gap: 5px;
+  }
+}
+@media (max-width: 540px) and (max-height: 890px) {
+  .matchHub .seriesBand {
+    padding-block: 12px;
+  }
+}
+@media (max-width: 540px) and (max-height: 820px) {
+  .matchHub .scheduleTitle {
+    padding-block: calc(3px + env(safe-area-inset-top)) 0;
+  }
+}
+@media (max-width: 365px) {
+  .fixtureSides > strong {
+    font-size: 13px;
+  }
+  .matchHub .scheduleBar nav a {
+    font-size: 11px;
+    gap: 3px;
+  }
+  .fixtureMeta {
+    font-size: 11px;
+    gap: 6px;
+  }
+  .fixtureMeta span {
+    padding-left: 6px;
+  }
+  .resultCard .pair > div {
+    font-size: 14px;
+  }
+  .seriesBand > span {
+    font-size: 11px;
+  }
+}
+.directoryEmpty,
+.loadMatches {
+  padding: 28px 14px;
+  text-align: center;
+  width: 100%;
+  font-size: 14px;
+}
+.loadMatches {
+  font-weight: 650;
+}
+.fixtureDetail {
+  display: flex;
+  flex-direction: column;
+  min-height: clamp(450px, 75dvh, 940px);
+}
+.notStarted {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  color: var(--sub);
+  background: var(--soft);
+  font-size: 15px;
+}
+.notStarted svg {
+  width: 76px;
+  height: 76px;
+  padding: 15px;
+  background: var(--ice);
+  border-radius: 50%;
+  color: var(--ink);
+}
+.fixtureInfo {
+  padding: 20px;
+}
+.fixtureInfo .inningsChoice {
+  padding: 0 0 12px;
+}
+.fixtureInfo .inningsChoice button {
+  padding: 7px;
+}
+.fixtureInfo .inningsChoice button[aria-pressed='true'] {
+  background: var(--blue);
+  color: var(--navy);
+  border-color: var(--blue);
+}
+.scheduleTitle h1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.scheduleTitle .matchesBack {
+  color: var(--lemon);
+  margin-right: -5px;
+}
+.scheduleTitle .matchesBack svg {
+  width: 23px;
+  height: 23px;
+}
+.fixtureInfo h2 {
+  margin: 5px 0 18px;
+  font: 700 22px Space;
+}
+.fixtureInfo dl > div,
+.rosterRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+.fixtureInfo dt {
+  width: 28%;
+  flex: none;
+  color: var(--sub);
+}
+.fixtureInfo dd {
+  font-weight: 600;
+}
+.rosterRow small {
+  display: block;
+  color: var(--sub);
+  margin-top: 2px;
+}
+.home > .gameCard {
+  height: auto;
+  min-height: 0;
+  margin-top: clamp(14px, 2vw, 24px);
+}
+@media (max-width: 1000px) {
+  .directoryHeader .bar {
+    display: none;
+  }
+  .directoryHeader {
+    border: 0;
+  }
+  main.wrap.directoryMain {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0 0 calc(68px + env(safe-area-inset-bottom));
+  }
+  .directory {
+    border: none;
+    border-radius: 0;
+    max-width: none;
+    min-height: calc(100dvh - 66px - env(safe-area-inset-bottom));
+  }
+  .scheduleTitle {
+    padding-top: calc(9px + env(safe-area-inset-top));
+  }
+  .fixtureDetail .scheduleBar nav a {
+    padding: 0 10px;
+    letter-spacing: 0;
+    font-size: 12px;
+  }
+}
+@media (max-width: 540px) {
+  .scheduleTitle {
+    padding-inline: 16px;
+  }
+  .scheduleTitle h1 {
+    font-size: 21px;
+  }
+  .scheduleBar nav a {
+    padding: 0 9px;
+    font-size: 12px;
+  }
+  .fixtureDetail .scheduleBar nav a {
+    font-size: 11px;
+    padding-inline: 6px;
+  }
+  .notStarted {
+    font-size: 14px;
+  }
+}
+@media (max-width: 365px) {
+  .fixtureDetail .scheduleBar nav a {
+    font-size: 10px;
+    padding-inline: 5px;
+  }
+}

@@ -1,0 +1,14 @@
+.git
+.env*
+.local
+.vercel
+qa
+coverage
+*.pem
+*.key
+*.p12
+node_modules
+dist
+test-results
+playwright-report
+*.log

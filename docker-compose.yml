@@ -1,0 +1,29 @@
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes --maxmemory-policy noeviction
+    volumes:
+      - queue:/data
+  app: &app
+    build: .
+    env_file: .env
+    environment:
+      REDIS_URL: redis://redis:6379
+      PORT: 4180
+      GATEWAY_ONLY: "false"
+    depends_on: [redis]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:4180:4180"
+  gateway:
+    <<: *app
+    profiles: [scale]
+    environment:
+      REDIS_URL: redis://redis:6379
+      PORT: 4180
+      GATEWAY_ONLY: "true"
+    ports:
+      - "127.0.0.1:4181:4180"
+volumes:
+  queue:

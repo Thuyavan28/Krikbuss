@@ -1,0 +1,478 @@
+@media (max-width: 1140px) {
+  .wrap {
+    width: 94%;
+  }
+  .bar {
+    gap: 24px;
+  }
+  .desktop {
+    gap: 18px;
+    font-size: 13px;
+  }
+  .tools {
+    gap: 5px;
+  }
+  .brand {
+    font-size: 21px;
+  }
+  .brand svg {
+    width: 34px;
+  }
+  .login,
+  .ask {
+    padding: 0 12px;
+  }
+  .columns {
+    gap: 16px;
+  }
+  .stack {
+    gap: 16px;
+  }
+  .prediction {
+    padding: 18px;
+  }
+}
+@media (max-width: 1000px) {
+  .hamburger {
+    display: inline-flex;
+  }
+  .desktop,
+  .login,
+  .userButton,
+  .status {
+    display: none;
+  }
+  .bottom {
+    display: flex;
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 10;
+    background: var(--surface);
+    padding: 7px 0 calc(env(safe-area-inset-bottom) + 6px);
+    border-top: 1px solid var(--border);
+  }
+  .bottom > * {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 50px;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--sub);
+  }
+  .bottom .active {
+    color: var(--ink);
+  }
+  .bottom .active:before {
+    content: '';
+    position: absolute;
+    width: 48px;
+    height: 27px;
+    border-radius: 18px;
+    top: 0;
+    background: var(--blue);
+    z-index: -1;
+  }
+  .bottom .active svg {
+    color: var(--navy);
+  }
+  .bottom svg {
+    width: 21px;
+    height: 21px;
+  }
+  .bottom .fanFace {
+    width: 25px;
+    height: 25px;
+    margin-block: -2px;
+    font-size: 12px;
+    line-height: 1;
+  }
+  .bottom small {
+    position: absolute;
+    top: 0;
+    right: 6px;
+  }
+  .fresh,
+  .toast {
+    bottom: 85px;
+  }
+  main {
+    padding: 18px 0 110px;
+  }
+  .team {
+    gap: 12px;
+  }
+  .versus {
+    gap: 70px;
+  }
+  .team .crest {
+    width: 79px;
+  }
+  .hero {
+    padding: 20px 12px;
+  }
+  .info {
+    right: 14px;
+  }
+  .score,
+  .waiting {
+    height: 60px;
+  }
+  .score span {
+    font-size: 16px;
+  }
+  .columns {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+  .panelTitle {
+    padding: 0 15px;
+  }
+  h2 {
+    font-size: 18px;
+    gap: 6px;
+  }
+  .prediction {
+    padding: 15px;
+  }
+  .recent {
+    padding: 13px 15px;
+  }
+  .deadline {
+    font-size: 11px;
+  }
+  .prediction h2 svg {
+    display: none;
+  }
+  th,
+  td {
+    padding: 0 5px;
+  }
+  th:first-child,
+  td:first-child {
+    padding-left: 15px;
+  }
+  th:last-child,
+  td:last-child {
+    padding-right: 15px;
+  }
+}
+@media (max-width: 820px) {
+  .columns {
+    display: flex;
+    flex-direction: column;
+  }
+  .columns > *,
+  .columns aside {
+    width: 100%;
+  }
+  .prediction h2 svg {
+    display: block;
+  }
+  .prediction {
+    padding: 20px;
+  }
+  .heroFoot strong {
+    font-size: 14px;
+  }
+  .heroFoot div {
+    font-size: 12px;
+  }
+  .dialog {
+    top: auto;
+    bottom: 0;
+    translate: -50% 0;
+    width: 100%;
+    border-radius: 22px 22px 0 0;
+    max-height: 88dvh;
+    animation: sheet 0.36s var(--ease);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .dialog[data-state='closed'] {
+    animation: sheet 0.22s ease-in reverse;
+  }
+  .dialog:before {
+    display: block;
+    content: '';
+    width: 42px;
+    height: 4px;
+    border-radius: 6px;
+    background: var(--border);
+    margin: 9px auto 0;
+  }
+  .tabrow nav {
+    gap: 26px;
+  }
+  .panelTitle {
+    min-height: 54px;
+  }
+  .scorecard table {
+    min-width: 450px;
+  }
+}
+@media (max-width: 680px) {
+  .bar {
+    height: 60px;
+    gap: 4px;
+  }
+  .brand {
+    font-size: 19px;
+    gap: 3px;
+  }
+  .brand span {
+    font-size: 10px;
+  }
+  .brand svg {
+    width: 32px;
+  }
+  .tools {
+    gap: 0;
+  }
+  .ask {
+    display: none;
+  }
+  .wrap {
+    width: auto;
+    margin: 0 13px;
+  }
+  .hero {
+    padding: 14px 6px;
+    border-radius: 14px;
+  }
+  .meta {
+    font-size: 11px;
+    gap: 7px;
+  }
+  .meta span {
+    font-size: 10px;
+  }
+  .info {
+    right: 6px;
+    top: 4px;
+    height: 40px;
+    width: 36px;
+    background: none;
+    border: none;
+  }
+  .info span {
+    display: none;
+  }
+  .versus {
+    gap: 23px;
+    margin: 12px 0;
+  }
+  .versus em {
+    font-size: 16px;
+    top: 42%;
+  }
+  .team,
+  .team:nth-child(2) {
+    text-align: center;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .team .crest {
+    width: 64px;
+  }
+  .team h2,
+  .team:nth-child(2) h2 {
+    font-size: clamp(13px, 3.7vw, 17px);
+    justify-content: center;
+    gap: 4px;
+  }
+  .team h2 svg {
+    width: 12px;
+    height: 12px;
+  }
+  .score,
+  .team:nth-child(2) .score,
+  .waiting {
+    justify-content: center;
+    gap: 5px;
+    height: 45px;
+  }
+  .score strong {
+    font-size: 40px;
+  }
+  .waiting {
+    font-size: 22px;
+  }
+  .score span {
+    font-size: 13px;
+  }
+  .heroFoot strong {
+    font-size: 12px;
+  }
+  .heroFoot div {
+    margin-top: 3px;
+    font-size: 11px;
+  }
+  .hero:before {
+    background-size: 100% 100%;
+    opacity: 0.57;
+  }
+  main {
+    padding-top: 12px;
+  }
+  .tabrow {
+    margin-bottom: 13px;
+  }
+  .tabrow nav {
+    gap: 20px;
+  }
+  .tabrow nav a {
+    font-size: 13px;
+    height: 53px;
+  }
+  .mini {
+    display: flex;
+    position: sticky;
+    top: 0;
+    z-index: 7;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 15px;
+    background: var(--navy);
+    color: white;
+    margin: -12px -13px -30px;
+    height: 42px;
+    font-weight: 700;
+    visibility: hidden;
+  }
+  .mini .crest {
+    width: 24px;
+  }
+  .mini span {
+    margin-left: auto;
+    font-size: 12px;
+  }
+  .mini small {
+    color: white;
+  }
+  .mini.stuck {
+    visibility: visible;
+  }
+  .panel {
+    border-radius: 13px;
+  }
+  .panelTitle a {
+    font-size: 12px;
+  }
+  .panelTitle h2 {
+    font-size: 18px;
+  }
+  table {
+    font-size: 12px;
+  }
+  th {
+    font-size: 11px;
+    height: 31px;
+  }
+  td {
+    height: 42px;
+  }
+  th,
+  td {
+    padding: 0 3px;
+  }
+  th:first-child,
+  td:first-child {
+    width: 41%;
+    padding-left: 11px;
+  }
+  th:last-child,
+  td:last-child {
+    padding-right: 11px;
+  }
+  .player {
+    font-size: 12px;
+    gap: 3px;
+    min-height: 36px;
+  }
+  .player svg {
+    width: 13px;
+  }
+  .dot {
+    width: 27px;
+    height: 27px;
+    font-size: 11px;
+  }
+  .recent {
+    font-size: 12px;
+    gap: 10px;
+  }
+  .panelTitle {
+    padding: 0 13px;
+  }
+  .pad,
+  .item,
+  details,
+  article,
+  .filters {
+    padding: 14px;
+  }
+  .select select {
+    font-size: 11px;
+    width: 110px;
+  }
+  article {
+    grid-template-columns: 28px 27px 1fr auto;
+    font-size: 12px;
+    gap: 8px;
+  }
+  article code {
+    font-size: 12px;
+  }
+  article small {
+    font-size: 10px;
+  }
+  .scorecard .player {
+    min-height: 28px;
+  }
+  .lineups h3 {
+    font-size: 15px;
+  }
+}
+@media (max-width: 365px) {
+  .themeToggle {
+    display: none;
+  }
+  .team .crest {
+    width: 52px;
+  }
+  .player {
+    font-size: 11px;
+  }
+  .heroFoot strong {
+    font-size: 11px;
+  }
+  .prediction h2 svg,
+  .feed h2 svg {
+    display: none;
+  }
+  .prediction {
+    padding: 14px;
+  }
+  .panelTitle h2 {
+    font-size: 16px;
+  }
+  .recent {
+    padding: 10px;
+  }
+  .brand svg {
+    width: 28px;
+  }
+  .bottom > * {
+    font-size: 10px;
+  }
+  .lineups {
+    padding: 12px;
+  }
+}
+[data-reduce='true'] *,
+[data-reduce='true'] *:before,
+[data-reduce='true'] *:after {
+  transition: none !important;
+  animation: none !important;
+  scroll-behavior: auto !important;
+}

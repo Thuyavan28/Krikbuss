@@ -1,0 +1,236 @@
+.cricketSplash {
+  --hit: 480ms;
+  --land: cubic-bezier(0.16, 0.84, 0.21, 1);
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--navy);
+  color: white;
+  overflow: hidden;
+  isolation: isolate;
+  overscroll-behavior: contain;
+  animation: openingExit 340ms cubic-bezier(0.62, 0, 0.3, 1) 1740ms forwards;
+}
+.openingBoundary {
+  position: absolute;
+  z-index: -1;
+  width: max(120vw, 116dvh);
+  height: auto;
+  stroke: #18304b;
+  transform: rotate(-24deg) scaleY(0.68);
+}
+.splashLogo {
+  width: min(94vw, 78dvh, 588px);
+  animation: openingSettle 760ms var(--land) var(--hit) backwards;
+}
+.splashLogo strong,
+.splashLogo svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.openingField {
+  transform-origin: 276px 178px;
+  animation: fieldIn 600ms var(--land) both;
+}
+.openingStump {
+  transform-origin: 0 300px;
+  animation:
+    stumpsUp 380ms var(--land) both,
+    knockedBack 580ms var(--land) var(--hit) forwards;
+}
+.stump0 {
+  --knock: -12deg;
+}
+.stump1 {
+  --knock: -2deg;
+}
+.stump2 {
+  --knock: 10deg;
+  --rise: -36px;
+}
+.openingBail {
+  animation:
+    bailsUp 380ms var(--land) both,
+    airborne 750ms cubic-bezier(0.18, 0.74, 0.26, 1) var(--hit) forwards;
+}
+.bailLeft {
+  --flight: -59px;
+  --lift: -47px;
+  --spin: -216deg;
+}
+.bailRight {
+  --flight: 68px;
+  --lift: -76px;
+  --spin: 212deg;
+}
+.openingStrike {
+  transform-origin: 268px 170px;
+  animation: impactBurst 450ms var(--land) var(--hit) both;
+}
+.openingTrail {
+  transform-origin: 295px 198px;
+  animation: slashOut 410ms var(--land) var(--hit) both;
+}
+.openingBall {
+  animation:
+    delivery var(--hit) cubic-bezier(0.31, 0.1, 0.68, 0.56) both,
+    ballFollow 690ms var(--land) var(--hit) forwards;
+}
+.ballSeam {
+  animation: seamSpin 1410ms cubic-bezier(0.22, 0.56, 0.15, 1) both;
+}
+.openingLetter {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: nameLift 320ms var(--land) both;
+}
+.openingLive {
+  transform-origin: 280px 114px;
+  animation: liveStamp 340ms var(--land) 750ms both;
+}
+.cricketSplash button {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 12px);
+  right: calc(env(safe-area-inset-right) + 12px);
+  min-height: 44px;
+  padding-inline: 14px;
+  border-radius: 24px;
+  color: var(--blue);
+  font-size: 14px;
+  gap: 3px;
+}
+.cricketSplash button:hover:not(:disabled) {
+  background: #173854;
+  color: white;
+}
+@keyframes fieldIn {
+  from {
+    transform: scale(0.78) rotate(-35deg);
+  }
+}
+@keyframes openingSettle {
+  from {
+    transform: scale(0.95);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes stumpsUp {
+  from {
+    transform: scaleY(0.8);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes bailsUp {
+  from {
+    transform: translateY(40px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes knockedBack {
+  from {
+    transform: translateY(0) rotate(0);
+  }
+  to {
+    transform: translateY(var(--rise, 0px)) rotate(var(--knock));
+  }
+}
+@keyframes airborne {
+  from {
+    transform: translate(0, 0) rotate(0);
+  }
+  65% {
+    transform: translate(calc(var(--flight) * 0.9), calc(var(--lift) - 6px))
+      rotate(calc(var(--spin) * 0.92));
+  }
+  to {
+    transform: translate(var(--flight), var(--lift)) rotate(var(--spin));
+  }
+}
+@keyframes delivery {
+  from {
+    transform: translate(-273px, -97px) scale(0.34);
+  }
+  52% {
+    transform: translate(-196px, 45px) scale(0.44);
+  }
+  to {
+    transform: translate(-87px, -35px) scale(0.58);
+  }
+}
+@keyframes ballFollow {
+  from {
+    transform: translate(-87px, -35px) scale(0.58);
+  }
+  to {
+    transform: translate(0, 0) scale(1);
+  }
+}
+@keyframes seamSpin {
+  from {
+    transform: rotate(-330deg);
+  }
+  to {
+    transform: rotate(-13deg);
+  }
+}
+@keyframes impactBurst {
+  from {
+    transform: scale(0);
+  }
+  52% {
+    transform: scale(1.08);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes slashOut {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes nameLift {
+  from {
+    transform: translateY(8px) scaleY(0.94);
+  }
+  to {
+    transform: translateY(0) scaleY(1);
+  }
+}
+@keyframes liveStamp {
+  from {
+    transform: translateY(14px) scale(0.8);
+  }
+  to {
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes openingExit {
+  0% {
+    clip-path: polygon(0 0, 120% 0, 100% 100%, -20% 100%);
+  }
+  50% {
+    clip-path: polygon(0 0, 60% 0, 40% 100%, -20% 100%);
+  }
+  100% {
+    clip-path: polygon(0 0, 0 0, -20% 100%, -20% 100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cricketSplash,
+  .cricketSplash * {
+    animation: none;
+  }
+}

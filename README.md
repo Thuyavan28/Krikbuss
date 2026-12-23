@@ -10,14 +10,15 @@
 | --- | --- | --- | --- |
 | 6 fictional clubs and 66 players | 20 overs per side | 15 pairings per rotation | WebSocket with ordered replay |
 
-> **Source availability**
-> This initial GitHub publication contains the project guide and its artwork. To run the app, use a complete Krikbuzz Live source checkout containing `package.json`, `package-lock.json`, `backend/`, `frontend/` and `shared/`. Cloning a documentation-only copy will not install the application.
+[Frontend](frontend/) · [Backend](backend/) · [Shared match types](shared/) · [Tests](tests/) · [Environment template](.env.example)
 
 ## Quick start
 
-The shortest local setup uses **Node.js 24**, npm and a browser. Run these commands from the source root. A plain development run can start without a cloud database, an AI key or a Firebase account.
+Use **Node.js 24**, npm and a browser. One root package installs the frontend, backend and shared code. A plain development run can start without a cloud database, an AI key or a Firebase account.
 
 ```sh
+git clone https://github.com/Thuyavan28/Krikbuss.git
+cd Krikbuss
 node --version
 npm ci
 npm run dev
@@ -232,7 +233,7 @@ Krikbuss/
 │   ├── roster.ts          Squads, badges and award calculations
 │   └── alerts.ts          Start, wicket and result notifications
 ├── tests/                 Unit, HTTP, browser, season and load tests
-├── docs/                  Design notes, walkthrough and documentation art
+├── docs/                  Animated over for the project guide
 ├── vite.config.ts         Frontend build and offline asset handling
 ├── playwright.config.ts   Browser test server and runner
 ├── vitest.config.ts       Unit and integration test configuration
@@ -240,8 +241,6 @@ Krikbuss/
 ├── docker-compose.yml     Redis, producer and optional gateway
 └── .env.example           Configuration reference
 ```
-
-The full workspace also includes `QA_REPORT.md`, `PROBLEM_STATEMENT_AUDIT.md`, `AI_WALKTHROUGH_PREPARATION.md`, `DESIGN.md` and the notes under `docs/`.
 
 ## Configuration
 

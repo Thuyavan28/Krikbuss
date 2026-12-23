@@ -172,12 +172,11 @@ export async function start() {
     const since = read().snapshot!.match.seq
     let last = since,
       missed: Ball[] = []
-    const ws = (client = new WebSocket(
-      (location.protocol === 'https:' ? 'wss://' : 'ws://') +
-        location.host +
-        '/ws?matchId=demo&since=' +
-        since,
-    ))
+    const url = new URL('/ws', import.meta.env.VITE_BACKEND_ORIGIN?.trim() || location.origin)
+    url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:'
+    url.searchParams.set('matchId', 'demo')
+    url.searchParams.set('since', String(since))
+    const ws = (client = new WebSocket(url.href))
     ws.onclose = () => {
       if (ws === client && turn === generation) retry()
     }

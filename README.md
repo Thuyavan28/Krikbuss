@@ -235,6 +235,7 @@ Krikbuss/
 ├── tests/                 Unit, HTTP, browser, season and load tests
 ├── docs/                  Animated over for the project guide
 ├── vite.config.ts         Frontend build and offline asset handling
+├── vercel.ts              API proxy and browser route fallback for Vercel
 ├── playwright.config.ts   Browser test server and runner
 ├── vitest.config.ts       Unit and integration test configuration
 ├── Dockerfile             Multi-stage production image
@@ -393,6 +394,21 @@ The cluster test starts its own Redis-compatible process. It looks for `redis-se
 For a quick manual check, open two browser windows. Disconnect one after a ball, allow several deliveries in the other, and reconnect. Both should converge on the same score and sequence. Check that the archived score stays fixed when the next match starts.
 
 ## Deployment
+
+### Vercel frontend with a persistent match server
+
+Deploy from the **repository root**. Both builds use the root package lock and import TypeScript files from `shared/`. Keep the scoring timer, background worker and WebSocket hub on a running server even when no fans are connected.
+
+1. **Prepare storage.** Create a MongoDB Atlas database user for this app. Allow the backend's outbound IP ranges in Atlas. Include a database name in the connection string. Create a Redis-compatible instance in the backend region with the `noeviction` policy for background jobs.
+2. **Run the backend.** On [Render](https://render.com/docs/web-services), create a Web Service from this repository, branch `main`, with the Docker runtime and root `Dockerfile`. Use an always-on instance for uninterrupted scores. Select a health check path of `/api/health`. Let the platform assign `PORT`.
+3. **Configure backend secrets.** Set `MONGODB_URI`, `REDIS_URL`, `JWT_SECRET`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `GEMINI_MODEL` and `GEMINI_API_KEY` in the backend service. Generate a fresh random JWT secret of at least 32 characters. Generate the VAPID pair with `npm run keys`. Set `GATEWAY_ONLY=false` on one producer. Set `FRONTEND_URL` to the planned frontend HTTPS origin and confirm it in step 5.
+4. **Import on [Vercel](https://vercel.com/new).** Select this GitHub repository, branch `main`, root `./`, framework Vite and Node.js 24. Set `VITE_BACKEND_ORIGIN` to the actual backend URL, such as `https://your-service.onrender.com`. Use the origin only, with no path or credentials. Configure it before the first build. The [Vercel configuration](vercel.ts) uses `npm ci`, `npm run build` and `dist`. Redeploy after changing the variable.
+5. **Match the origins.** Copy the assigned Vercel production origin into `FRONTEND_URL` on the backend, without a trailing slash. Restart the backend. For Google login, set `GOOGLE_CLIENT_ID` there and register the same frontend origin in the Google OAuth client. Use the stable production domain for testing.
+6. **Verify.** Visit `/api/health` on the Vercel domain and expect JSON. Reload `/matches/upcoming` directly. On `/live`, confirm the browser connects to `wss://your-service.onrender.com/ws` and that the score advances. Sign in and reload to verify session restoration.
+
+HTTP calls stay under the frontend’s `/api` path through a [Vercel rewrite](https://vercel.com/docs/routing/rewrites). The browser connects directly to the backend for [WebSockets](https://render.com/docs/websocket). Leave `VITE_BACKEND_ORIGIN` empty for the usual local or single-server deployment. Anything prefixed with `VITE_` is public.
+
+### Single-server Docker deployment
 
 The Dockerfile builds the frontend and runs the API, WebSocket hub and static files in one Node 24 container. Compose supplies Redis. Provide a transaction-capable MongoDB deployment separately.
 

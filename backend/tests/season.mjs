@@ -7,8 +7,8 @@ import { once } from 'node:events'
 import { mkdirSync } from 'node:fs'
 import { setTimeout as delay } from 'node:timers/promises'
 import assert from 'node:assert/strict'
-import { advance, initial } from '../backend/src/engine.ts'
-import { sidesOf, pairing } from '../shared/model.ts'
+import { advance, initial } from '../src/engine.ts'
+import { sidesOf, pairing } from '../../shared/model.ts'
 const mongo = await MongoMemoryReplSet.create({ binary: { version: '8.2.6' }, replSet: { count: 1 } })
 const port = 4197,
   origin = 'http://127.0.0.1:' + port
@@ -29,7 +29,7 @@ Object.assign(process.env, {
   ADMIN_EMAIL: '',
   SIMULATION_INTERVAL_MS: '2500',
 })
-const { connect, disconnect, Game, Delivery } = await import('../backend/src/db.ts')
+const { connect, disconnect, Game, Delivery } = await import('../src/db.ts')
 let server, browser
 try {
   await connect()
@@ -42,7 +42,7 @@ try {
   }
   await Delivery.insertMany(balls)
   await Game.create({ id: m.id, state: m, version: m.version, nextAt: Date.now() + 180000 })
-  server = spawn(process.execPath, ['--import', 'tsx', 'backend/src/server.ts', '--built'], {
+  server = spawn(process.execPath, ['--import', 'tsx', 'src/server.ts', '--built'], {
     stdio: 'ignore',
     windowsHide: true,
   })
@@ -64,7 +64,7 @@ try {
     if (r.status() >= 400) errors.push(r.status())
   })
   page.setDefaultTimeout(15000)
-  mkdirSync('qa/season', { recursive: true })
+  mkdirSync('../qa/season', { recursive: true })
   await page.goto(origin + '/live', { waitUntil: 'networkidle' })
   await page.locator('.hero .on').waitFor()
   await page.getByRole('button', { name: 'Notifications' }).click()
@@ -88,12 +88,12 @@ try {
   const ui = await feed.innerText()
   for (const t of sidesOf({ clubs: pairing(3) })) assert(ui.includes(t.name))
   assert(ui.includes('Kolkata Tigers won by'))
-  await page.screenshot({ path: 'qa/season/transition.png' })
+  await page.screenshot({ path: '../qa/season/transition.png' })
   console.log('PASS match 2 result, match 3 start, toss and XIs in the open sheet')
   await feed.getByText('View both playing XIs').click()
   await page.locator('.xiRow').first().waitFor()
   assert.equal(await page.locator('.xiRow').count(), 22)
-  await page.screenshot({ path: 'qa/season/new-xi.png' })
+  await page.screenshot({ path: '../qa/season/new-xi.png' })
   await page.getByRole('button', { name: 'Notifications' }).click()
   await feed.getByText(/Player of the Match/).click()
   await page.locator('.matchStar').click()

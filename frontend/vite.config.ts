@@ -10,7 +10,12 @@ const proxy = { '/api': { target }, '/ws': { target, ws: true } }
 
 export default defineConfig({
   root,
-  server: { port: 5173, strictPort: true, proxy },
+  server: {
+    port: 5173,
+    strictPort: true,
+    fs: { allow: [root, resolve(root, '../shared')] },
+    proxy,
+  },
   preview: { port: 4173, strictPort: true, proxy },
   plugins: [
     react(),

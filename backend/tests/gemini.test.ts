@@ -1,6 +1,6 @@
 import { test, expect, vi, beforeEach, afterEach } from 'vitest'
-import { choose, ready, moderationStatus } from '../backend/src/gemini.ts'
-import { moderate } from '../backend/src/ai.ts'
+import { choose, ready, moderationStatus } from '../src/gemini.ts'
+import { moderate } from '../src/ai.ts'
 
 vi.hoisted(() => {
   process.env.REDIS_URL = ''

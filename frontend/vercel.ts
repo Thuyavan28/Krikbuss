@@ -8,7 +8,7 @@ if (backend.protocol !== 'https:' || value.replace(/\/$/, '') !== backend.origin
 
 export const config = {
   framework: 'vite',
-  installCommand: 'npm ci --workspace @krikbuzz/frontend',
+  installCommand: 'npm ci',
   buildCommand: 'npm run build',
   outputDirectory: 'dist',
   rewrites: [

@@ -10,18 +10,19 @@
 | --- | --- | --- | --- |
 | 6 fictional clubs and 66 players | 20 overs per side | 15 pairings per rotation | WebSocket with ordered replay |
 
-[Frontend](frontend/) · [Backend](backend/) · [Shared match types](shared/) · [Tests](tests/) · [Frontend settings](frontend/.env.example) · [Backend settings](backend/.env.example)
+[Frontend](frontend/) · [Backend](backend/) · [Shared match types](shared/) · [Browser tests](frontend/tests/) · [Backend tests](backend/tests/) · [Frontend settings](frontend/.env.example) · [Backend settings](backend/.env.example)
 
 ## Quick start
 
-Use **Node.js 24**, npm and a browser. The frontend and backend are separate npm workspaces with their own dependencies and scripts. Run `npm ci` once from the repository root to install both from the shared lockfile. Local development can start without a cloud database, an AI key or a Firebase account.
+Use **Node.js 24**, npm and a browser. The frontend and backend have independent package manifests and lockfiles. Run the following commands from the repository root. Each `--prefix` selects the folder that owns the command. Local development can start without a cloud database, an AI key or a Firebase account.
 
 ```sh
 git clone https://github.com/Thuyavan28/Krikbuss.git
 cd Krikbuss
 node --version
-npm ci
-npm run dev
+npm --prefix frontend ci
+npm --prefix backend ci
+npm --prefix backend run dev:full
 ```
 
 Open [Home](http://localhost:4180/) or go straight to the [live scoreboard](http://localhost:4180/live). In Windows PowerShell, use `npm.cmd` if script execution is restricted.
@@ -31,9 +32,9 @@ Open [Home](http://localhost:4180/) or go straight to the [live scoreboard](http
 3. **Try a prediction.** Create a fan account with email and password. Open **Predict**, choose an available run range and wait for the over to finish. Check the points in **Leaderboard**.
 4. **Stop locally.** Press `Ctrl+C` in the server terminal. The simulator advances even when nobody is watching. Development state and generated signing keys persist under `.local/`.
 
-### Run the two workspaces separately
+### Run the frontend and backend separately
 
-After the root install, use one terminal per workspace. Run either these two commands or the combined `npm run dev` command above. Both modes use the same API port and data directory.
+After installing both packages, use one terminal per folder. Stop the combined `dev:full` process first. Both modes use the same API port and data directory.
 
 | Terminal | Working directory | Command | Address |
 | --- | --- | --- | --- |
@@ -47,11 +48,12 @@ Vite proxies `/api` and `/ws` to the backend on port 4180. For a different backe
 Stop the development process before reusing port `4180`. The built app includes the service worker for offline use.
 
 ```sh
-npm run build
-npm start
+npm --prefix backend run build
+npm --prefix frontend run build
+npm --prefix backend run start:full
 ```
 
-`npm run build` checks the backend and builds the frontend into `frontend/dist/`. The root `npm start` serves that build through Express. Backend TypeScript runs with `tsx`. Production mode enables additional configuration checks.
+The backend build checks the server types. The frontend build creates `frontend/dist/`. The backend’s `start:full` command serves that build through Express. Backend TypeScript runs with `tsx`. Production mode enables additional configuration checks.
 
 To replay the skippable cricket introduction, open [the intro preview](http://localhost:4180/?intro=1). The app respects the device’s reduced-motion setting.
 
@@ -211,10 +213,11 @@ Use this map to find the first file to open for a change. Paths are relative to 
 
 ```text
 Krikbuss/
-├── package.json           Workspace commands and test tooling
-├── package-lock.json      Locked versions for both workspaces
 ├── backend/
 │   ├── package.json       API, storage, WebSocket and worker dependencies
+│   ├── package-lock.json  Locked backend dependencies
+│   ├── tests/             API, scoring, season and load checks
+│   ├── vitest.config.ts   Backend test configuration
 │   ├── .env.example       Server configuration template
 │   ├── tsconfig.json      Backend type checks
 │   └── src/
@@ -232,6 +235,9 @@ Krikbuss/
 │       └── gemini.ts      Model selection, key fallback and cooldowns
 ├── frontend/
 │   ├── package.json       UI dependencies and developer commands
+│   ├── package-lock.json  Locked frontend dependencies
+│   ├── tests/             Browser and accessibility checks
+│   ├── playwright.config.ts  Browser runner and test API startup
 │   ├── .env.example       Browser configuration template
 │   ├── tsconfig.json      Frontend type checks
 │   ├── vite.config.ts     UI build, development proxy and offline assets
@@ -256,10 +262,7 @@ Krikbuss/
 │   ├── model.ts           Match types, pairings and scoring helpers
 │   ├── roster.ts          Squads, badges and award calculations
 │   └── alerts.ts          Start, wicket and result notifications
-├── tests/                 Unit, HTTP, browser, season and load tests
 ├── docs/                  Animated over for the project guide
-├── playwright.config.ts   Browser test server and runner
-├── vitest.config.ts       Unit and integration test configuration
 ├── Dockerfile             Multi-stage production image
 └── docker-compose.yml     Redis, producer and optional gateway
 ```
@@ -323,7 +326,7 @@ Set `GEMINI_MODEL` and `GEMINI_API_KEY` on the server. Add `GEMINI_API_KEY_FALLB
 
 The bell collects toss updates, links to the playing XI, wickets and results. Upcoming matches have a local reminder toggle. For background delivery, use the built app on localhost or HTTPS, enable notifications in the app and grant browser permission.
 
-The server signs standard Web Push messages using `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT`. Run `npm run keys` once to generate a deployment pair and keep the private key secret. Reuse the same pair across replicas and restarts. Local development generates keys under `.local/`.
+The server signs standard Web Push messages using `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT`. Run `npm --prefix backend run keys` once to generate a deployment pair and keep the private key secret. Reuse the same pair across replicas and restarts. Local development generates keys under `.local/`.
 
 No Firebase project or SDK is required. The browser selects the underlying push service. Device policies, expired subscriptions and connectivity affect delivery. Verify the full path with an enrolled device and the match tab closed.
 
@@ -404,11 +407,15 @@ Connect to `ws://localhost:4180/ws?matchId=demo&since=120` with the last sequenc
 Use a complete dependency installation. Browser tests serve the built app on `4181` using a disposable database. Install Google Chrome for tests that select its channel, alongside Playwright’s browsers.
 
 ```sh
-npm test
-npm run build
+npm --prefix backend test
+npm --prefix frontend run build
+cd frontend
 npx playwright install
 npm run e2e
+cd ..
 ```
+
+Run the following additional checks from the `backend/` directory.
 
 | Check | Command | What to inspect |
 | --- | --- | --- |
@@ -425,12 +432,12 @@ For a quick manual check, open two browser windows. Disconnect one after a ball,
 
 ### Vercel frontend with a persistent match server
 
-Select **`frontend` as the Vercel root directory**. Leave [access to files outside that directory](https://vercel.com/docs/builds/configure-a-build) enabled for the workspace lockfile and `shared/`. Use the repository root for the Docker build. Keep the scoring timer, background worker and WebSocket hub on a running server even when no fans are connected.
+Select **`frontend` as the Vercel root directory**. Leave [access to files outside that directory](https://vercel.com/docs/builds/configure-a-build) enabled for the shared match types in `shared/`. Use the repository root for the Docker build. Keep the scoring timer, background worker and WebSocket hub on a running server even when no fans are connected.
 
 1. **Prepare storage.** Create a MongoDB Atlas database user for this app. Allow the backend's outbound IP ranges in Atlas. Include a database name in the connection string. Create a Redis-compatible instance in the backend region with the `noeviction` policy for background jobs.
 2. **Run the backend.** On [Render](https://render.com/docs/web-services), create a Web Service from this repository, branch `main`, with the Docker runtime and root `Dockerfile`. Use an always-on instance for uninterrupted scores. Select a health check path of `/api/health`. Let the platform assign `PORT`.
-3. **Configure backend secrets.** Set `MONGODB_URI`, `REDIS_URL`, `JWT_SECRET`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `GEMINI_MODEL` and `GEMINI_API_KEY` in the backend service. Generate a fresh random JWT secret of at least 32 characters. Generate the VAPID pair with `npm run keys`. Set `GATEWAY_ONLY=false` on one producer. Set `FRONTEND_URL` to the planned frontend HTTPS origin and confirm it in step 5.
-4. **Import on [Vercel](https://vercel.com/new).** Select this GitHub repository, branch `main`, root `frontend`, framework Vite and Node.js 24. Set `VITE_BACKEND_ORIGIN` to the actual backend URL, such as `https://your-service.onrender.com`. Use the origin only, with no path or credentials. Configure it before the first build. The [Vercel configuration](frontend/vercel.ts) installs the frontend workspace, runs `npm run build` and serves `dist` relative to `frontend/`. Redeploy after changing the variable.
+3. **Configure backend secrets.** Set `MONGODB_URI`, `REDIS_URL`, `JWT_SECRET`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `GEMINI_MODEL` and `GEMINI_API_KEY` in the backend service. Generate a fresh random JWT secret of at least 32 characters. Generate the VAPID pair with `npm --prefix backend run keys`. Set `GATEWAY_ONLY=false` on one producer. Set `FRONTEND_URL` to the planned frontend HTTPS origin and confirm it in step 5.
+4. **Import on [Vercel](https://vercel.com/new).** Select this GitHub repository, branch `main`, root `frontend`, framework Vite and Node.js 24. Set `VITE_BACKEND_ORIGIN` to the actual backend URL, such as `https://your-service.onrender.com`. Use the origin only, with no path or credentials. Configure it before the first build. The [Vercel configuration](frontend/vercel.ts) runs `npm ci` in `frontend/`, runs `npm run build` and serves `dist` relative to `frontend/`. Redeploy after changing the variable.
 5. **Match the origins.** Copy the assigned Vercel production origin into `FRONTEND_URL` on the backend, without a trailing slash. Restart the backend. For Google login, set `GOOGLE_CLIENT_ID` there and register the same frontend origin in the Google OAuth client. Use the stable production domain for testing.
 6. **Verify.** Visit `/api/health` on the Vercel domain and expect JSON. Reload `/matches/upcoming` directly. On `/live`, confirm the browser connects to `wss://your-service.onrender.com/ws` and that the score advances. Sign in and reload to verify session restoration.
 
@@ -456,7 +463,7 @@ The optional command `docker compose --profile scale up --build -d` adds a gatew
 
 | Symptom | Check |
 | --- | --- |
-| npm reports a missing `package.json` | Confirm you have the application source and are in its root directory. |
+| npm reports a missing `package.json` | Run npm inside `frontend/` or `backend/`, or use `npm --prefix frontend` or `npm --prefix backend` from the root. |
 | MongoDB startup fails | Check free space on the project and temporary drives, the initial binary download and port `27187`. External MongoDB must support transactions. |
 | The health check works but the score is frozen | Check the producer logs and `GATEWAY_ONLY`. A gateway can serve requests without scoring. |
 | Google reports an origin mismatch | Compare the exact browser scheme, host and port against the OAuth client and server allowlist. |

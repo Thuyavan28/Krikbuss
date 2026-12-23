@@ -17,6 +17,7 @@
   "include": [
     "src",
     "*.ts",
-    "../shared"
+    "../shared",
+    "tests/*.ts"
   ]
 }

@@ -1,6 +1,6 @@
 import { test, expect } from 'vitest'
-import { advance, initial } from '../backend/src/engine.ts'
-import { current, rate, upcoming } from '../shared/model.ts'
+import { advance, initial } from '../src/engine.ts'
+import { current, rate, upcoming } from '../../shared/model.ts'
 test('extras, free hit, strike, runs', () => {
   let m = initial()
   for (const o of ['wd', 'nb', 'W', 'b', 1, 4, 0, 0] as const) m = advance(m, o).match

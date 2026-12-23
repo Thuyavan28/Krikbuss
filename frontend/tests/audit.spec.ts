@@ -1,7 +1,7 @@
 import { test, expect, chromium, firefox, webkit } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { writeFileSync, mkdirSync } from 'node:fs'
-const dir = 'qa/evidence'
+const dir = '../qa/evidence'
 mkdirSync(dir, { recursive: true })
 test('audit WCAG A and AA, navigation, forms and responsive pages', async ({ page: p }) => {
   test.setTimeout(180000)

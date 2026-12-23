@@ -1,4 +1,4 @@
-import '../backend/src/env.ts'
+import '../src/env.ts'
 import { spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { once } from 'node:events'
@@ -61,7 +61,7 @@ async function post(port, path, body, token) {
   return { status: response.status, data: await response.json() }
 }
 async function start(port, gateway, ms, provider = false) {
-  const c = launch(process.execPath, ['--import', 'tsx', 'backend/src/server.ts', '--built'], {
+  const c = launch(process.execPath, ['--import', 'tsx', 'src/server.ts', '--built'], {
     ...process.env,
     NODE_ENV: 'test',
     VITEST: '1',
@@ -388,11 +388,11 @@ try {
     for (const s of summaries)
       for (const line of s.highlights)
         await page.getByText(line, { exact: true }).first().waitFor({ timeout: 7000 })
-    await page.screenshot({ path: 'qa/evidence/highlights.png', fullPage: true })
+    await page.screenshot({ path: '../qa/evidence/highlights.png', fullPage: true })
     check(true, 'both summaries rendered from archive')
     await page.goto(base(b))
     await page.locator('.summaryLink').waitFor({ timeout: 8000 })
-    await page.screenshot({ path: 'qa/evidence/history.png', fullPage: true })
+    await page.screenshot({ path: '../qa/evidence/history.png', fullPage: true })
     check(
       (await get(b, '/fixtures')).length === 3 &&
         (await page.getByText(final.result, { exact: false }).count()) > 0,

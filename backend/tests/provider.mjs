@@ -1,11 +1,11 @@
 // Opt-in live check. Only the synthetic fixture and public sample question go to Gemini.
-import '../backend/src/env.ts'
+import '../src/env.ts'
 import { MongoMemoryReplSet } from 'mongodb-memory-server-core'
-import { advance, initial } from '../backend/src/engine.ts'
+import { advance, initial } from '../src/engine.ts'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
-for (const f of readdirSync('frontend/dist/assets').filter((x) => x.endsWith('.js'))) {
-  const text = readFileSync('frontend/dist/assets/' + f, 'utf8')
+for (const f of readdirSync('../frontend/dist/assets').filter((x) => x.endsWith('.js'))) {
+  const text = readFileSync('../frontend/dist/assets/' + f, 'utf8')
   for (const field of [
     'GEMINI_API_KEY',
     'GEMINI_API_KEY_FALLBACK',
@@ -19,9 +19,9 @@ for (const f of readdirSync('frontend/dist/assets').filter((x) => x.endsWith('.j
 console.log('Client assets checked for configured secret values, none found')
 const mongo = await MongoMemoryReplSet.create({ binary: { version: '8.2.6' }, replSet: { count: 1 } })
 Object.assign(process.env, { MONGODB_URI: mongo.getUri('provider'), REDIS_URL: '', VITEST: '1' })
-const db = await import('../backend/src/db.ts')
-const { enrich, answer } = await import('../backend/src/ai.ts')
-const { history, state } = await import('../backend/src/match.ts')
+const db = await import('../src/db.ts')
+const { enrich, answer } = await import('../src/ai.ts')
+const { history, state } = await import('../src/match.ts')
 const call = globalThis.fetch
 let attempts = []
 globalThis.fetch = async (...args) => {

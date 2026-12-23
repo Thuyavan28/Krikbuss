@@ -1,23 +1,27 @@
-FROM node:24-bookworm-slim AS build
-WORKDIR /app
-COPY package*.json ./
-COPY frontend/package.json ./frontend/
-COPY backend/package.json ./backend/
+FROM node:24-bookworm-slim AS frontend
+WORKDIR /app/frontend
+COPY frontend/package*.json ./
 RUN npm ci
-COPY frontend ./frontend
-COPY backend ./backend
-COPY shared ./shared
-RUN npm run build && npm prune --omit=dev --workspace backend
+COPY shared /app/shared
+COPY frontend ./
+RUN npm run build
+
+FROM node:24-bookworm-slim AS backend
+WORKDIR /app/backend
+COPY backend/package*.json ./
+RUN npm ci
+COPY shared /app/shared
+COPY backend ./
+RUN npm run build && npm prune --omit=dev
 
 FROM node:24-bookworm-slim
-WORKDIR /app
+WORKDIR /app/backend
 ENV NODE_ENV=production PORT=4180
-COPY --from=build /app/node_modules ./node_modules
-COPY --from=build /app/frontend/dist ./frontend/dist
-COPY backend/package.json ./backend/
-COPY backend/src ./backend/src
-COPY shared ./shared
-COPY package*.json ./
+COPY --from=backend /app/backend/node_modules ./node_modules
+COPY --from=frontend /app/frontend/dist /app/frontend/dist
+COPY backend/package.json ./
+COPY backend/src ./src
+COPY shared /app/shared
 USER node
 EXPOSE 4180
-CMD ["node","--import","tsx","backend/src/server.ts","--built"]
+CMD ["node","--import","tsx","src/server.ts","--built"]

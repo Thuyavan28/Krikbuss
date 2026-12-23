@@ -7,7 +7,10 @@
     "start": "tsx src/server.ts",
     "build": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
-    "keys": "web-push generate-vapid-keys"
+    "keys": "web-push generate-vapid-keys",
+    "dev:full": "tsx src/server.ts --ui",
+    "start:full": "tsx src/server.ts --built",
+    "test": "vitest run --no-file-parallelism"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
@@ -33,9 +36,13 @@
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^26.6.12",
+    "@types/supertest": "^7.2.1",
     "@types/web-push": "^3.6.4",
     "@types/ws": "^8.18.2",
     "mongodb-memory-server-core": "^12.1.0",
-    "typescript": "^7.1.2"
+    "playwright": "^1.66.1",
+    "supertest": "^7.3.2",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
   }
 }

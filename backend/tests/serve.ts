@@ -1,6 +1,7 @@
 import { MongoMemoryReplSet } from 'mongodb-memory-server-core'
 const local = await MongoMemoryReplSet.create({ binary: { version: '8.2.6' }, replSet: { count: 1 } })
 Object.assign(process.env, {
+  NODE_ENV: 'test',
   MONGODB_URI: local.getUri('browser'),
   REDIS_URL: '',
   PORT: '4181',
@@ -16,4 +17,4 @@ Object.assign(process.env, {
   GATEWAY_ONLY: 'false',
 })
 process.argv.push('--built')
-await import('../backend/src/server.ts')
+await import('../src/server.ts')

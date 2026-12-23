@@ -1,6 +1,6 @@
 import { test, expect } from 'vitest'
-import { initial, advance } from '../backend/src/engine.ts'
-import { defaultXI, validate, profiles, awards } from '../shared/roster.ts'
+import { initial, advance } from '../src/engine.ts'
+import { defaultXI, validate, profiles, awards } from '../../shared/roster.ts'
 import { readFileSync } from 'node:fs'
 test('team assignments and 22 unique local WebP assets', () => {
   const lineup = defaultXI()
@@ -13,7 +13,7 @@ test('team assignments and 22 unique local WebP assets', () => {
   expect(Object.values(profiles)).toHaveLength(66)
   const photos = Object.values(profiles)
     .filter((p) => p.portraitUrl)
-    .map((p) => readFileSync('frontend/public' + p.portraitUrl))
+    .map((p) => readFileSync('../frontend/public' + p.portraitUrl))
   for (const f of photos) expect(f.subarray(8, 12).toString()).toBe('WEBP')
   expect(new Set(photos.map((f) => f.toString('base64'))).size).toBe(22)
   lineup[0].vice = lineup[0].captain

@@ -24,7 +24,7 @@ try {
   await p.goto('/analytics')
   await p.locator('.hero .on').waitFor()
   await p.locator('.charts').first().waitFor()
-  await p.screenshot({ path: 'qa/evidence/local-analytics.png' })
+  await p.screenshot({ path: '../qa/evidence/local-analytics.png' })
   await p.getByRole('button', { name: 'Match AI' }).click()
   const response = p.waitForResponse((r) => r.url().endsWith('/ask'))
   await p.getByText('Current score?').click()
@@ -70,7 +70,7 @@ try {
   )
   assert(verified.length >= Math.min(3, rowsInView.length))
   await p.locator('.feed').scrollIntoViewIfNeeded()
-  await p.screenshot({ path: 'qa/evidence/local-commentary.png' })
+  await p.screenshot({ path: '../qa/evidence/local-commentary.png' })
   console.log('Browser JS errors', errors)
   assert(!errors.length)
 } finally {

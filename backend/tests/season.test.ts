@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest'
-import { advance, initial } from '../backend/src/engine.ts'
-import { pairing, sidesOf, teams, tossText } from '../shared/model.ts'
-import { matchAlert } from '../shared/alerts.ts'
-import { awards, badge, profiles } from '../shared/roster.ts'
+import { advance, initial } from '../src/engine.ts'
+import { pairing, sidesOf, teams, tossText } from '../../shared/model.ts'
+import { matchAlert } from '../../shared/alerts.ts'
+import { awards, badge, profiles } from '../../shared/roster.ts'
 test('15 distinct fixtures use both playing XIs and actual winners across six clubs', () => {
   const seen = new Set<string>()
   for (let id = 1; id <= 15; id++) {

@@ -6,7 +6,7 @@ import { promisify } from 'node:util'
 import { once } from 'node:events'
 import { MongoMemoryReplSet } from 'mongodb-memory-server-core'
 import { setTimeout as delay } from 'node:timers/promises'
-import { hub } from '../backend/src/hub.ts'
+import { hub } from '../src/hub.ts'
 import {
   connect,
   disconnect,
@@ -15,8 +15,8 @@ import {
   Rank,
   Delivery,
   canBatchCollections,
-} from '../backend/src/db.ts'
-import { init, tick, state, predict, points } from '../backend/src/match.ts'
+} from '../src/db.ts'
+import { init, tick, state, predict, points } from '../src/match.ts'
 let mongo: MongoMemoryReplSet
 beforeAll(async () => {
   mongo = await MongoMemoryReplSet.create({ binary: { version: '8.2.6' }, replSet: { count: 1 } })
@@ -114,7 +114,7 @@ test('a failed outbox insert rolls back the entire batched delivery', async () =
 test('scoring and prediction races', async () => {
   expect([points('0-5', 4), points('0-5', 7), points('0-5', 11)]).toEqual([10, 3, 0])
   const m = await state(),
-    { upcoming } = await import('../shared/model.ts')
+    { upcoming } = await import('../../shared/model.ts')
   const input = { innings: 1, over: upcoming(m), bucket: '6-10' as const }
   const submit = () => predict({ name: 'Test', id: 'test', role: 'fan' }, input)
   const results = await Promise.allSettled([submit(), submit()])
@@ -137,8 +137,8 @@ test('fresh process resumes existing MongoDB state', async () => {
       '--input-type=module',
       '-e',
       `
- import {connect,disconnect} from './backend/src/db.ts'
- import {init,tick} from './backend/src/match.ts'
+ import {connect,disconnect} from './src/db.ts'
+ import {init,tick} from './src/match.ts'
  await connect();await init();await tick(true);await disconnect()
  `,
     ],

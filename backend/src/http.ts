@@ -1,6 +1,9 @@
 import mongoose from 'mongoose'
-import { connect, Game, redis } from './config/db.ts'
-import { channel } from './constants/events.ts'
+import { createServer } from 'node:http'
+import { connect, Game } from './config/db.ts'
+import { origins } from './config/cors.ts'
+import { hub } from './websocket/hub.ts'
+import { liveSession } from './jobs/live-session.ts'
 import { init } from './services/cricket/match.ts'
 import { api } from './routes/api.ts'
 
@@ -20,11 +23,10 @@ function prepare() {
   }))
 }
 
-export default api(
-  async (event) => {
-    if (!redis) throw new Error('Redis required for live events')
-    await redis.publish(channel, JSON.stringify(event))
-  },
-  async () => ({ mode: 'HTTP function', clients: null, latency: null }),
+const server = createServer()
+const rooms = await hub(server, origins, {
   prepare,
-)
+  activity: liveSession((event) => rooms.publish(event)),
+})
+server.on('request', api(rooms.publish, async () => ({ mode: 'Live function', ...rooms.metrics() }), prepare))
+export default server

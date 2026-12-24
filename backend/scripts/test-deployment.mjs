@@ -9,6 +9,8 @@ import { setTimeout as pause } from 'node:timers/promises'
 import { pathToFileURL } from 'node:url'
 import { MongoMemoryReplSet } from 'mongodb-memory-server-core'
 import request from 'supertest'
+import { WebSocket } from 'ws'
+import { once } from 'node:events'
 import * as webpush from 'web-push'
 import { Redis } from 'ioredis'
 import sharp from 'sharp'
@@ -24,7 +26,7 @@ if (artifact) {
   const config = json(base + '/.vc-config.json')
   assert.equal(config.runtime, 'nodejs24.x')
   assert.equal(config.handler, 'api/index.mjs')
-  for (const route of ['/api/health', '/api/auth/session', '/api/matches/demo/snapshot']) {
+  for (const route of ['/ws', '/api/health', '/api/auth/session', '/api/matches/demo/snapshot']) {
     assert(rules.some((r) => r.dest === '/api/index' && new RegExp(r.src).test(route)))
   }
 }
@@ -75,6 +77,8 @@ try {
     GEMINI_API_KEY: 'fixture',
     GEMINI_API_KEY_FALLBACK: '',
     GEMINI_MODEL: 'fixture',
+    SIMULATION_INTERVAL_MS: '600',
+    GATEWAY_ONLY: 'false',
     GOOGLE_CLIENT_ID: 'fixture.apps.googleusercontent.com',
     GOOGLE_ALLOWED_ORIGINS: origin,
     ADMIN_EMAIL: '',
@@ -154,8 +158,51 @@ try {
     .expect(403)
   await pause(700)
   assert.equal((await client.get(match + '/snapshot').expect(200)).body.match.seq, 0)
+  // Exercise the exported production server. Keep provider calls inside this test.
+  const fetchReal = globalThis.fetch
+  globalThis.fetch = (url, ...args) =>
+    String(url).startsWith('https://generativelanguage.googleapis.com/')
+      ? Promise.resolve(new Response(null, { status: 429 }))
+      : fetchReal(url, ...args)
+  app.listen(0, '127.0.0.1')
+  await once(app, 'listening')
+  const connect = (since) => {
+    const frames = []
+    const ws = new WebSocket('ws://127.0.0.1:' + app.address().port + '/ws?matchId=demo&since=' + since, { origin })
+    ws.on('message', (msg) => frames.push(JSON.parse(msg)))
+    ws.on('error', () => {})
+    return { ws, frames }
+  }
+  async function until(condition) {
+    for (let i = 0; i < 160; i++) {
+      if (condition()) return
+      await pause(50)
+    }
+    assert.fail('Timed out waiting for a live frame')
+  }
+  const a = connect(0)
+  const b = connect(0)
+  const sequences = (peer) => peer.frames.filter((x) => x.type === 'ball').map((x) => x.seq)
+  await until(() => sequences(a).length >= 2 && sequences(b).length >= 2)
+  assert.deepEqual(sequences(a).slice(0, 2), [1, 2])
+  assert.deepEqual(sequences(b).slice(0, 2), [1, 2])
+  a.ws.close()
+  await until(() => sequences(b).length >= 4)
+  const c = connect(2)
+  await until(() => c.frames.some((x) => x.type === 'sync'))
+  assert.deepEqual(sequences(c).slice(0, 2), [3, 4])
+  assert.equal(c.frames[0].replay, true)
+  await until(() => b.frames.some((x) => x.type === 'commentary'))
+  b.ws.close()
+  c.ws.close()
+  await pause(350)
+  const last = (await client.get(match + '/snapshot').expect(200)).body.match.seq
+  await pause(850)
+  assert.equal((await client.get(match + '/snapshot').expect(200)).body.match.seq, last)
+  app.close()
+  globalThis.fetch = fetchReal
   console.log(
-    'PASS Node native modules, Express, concurrent cold requests, routes, MongoDB, Redis, login, photo, permissions and no producer',
+    'PASS Node native modules, Express, MongoDB, Redis, login, permissions, two live clients, commentary, replay and idle shutdown',
   )
 } catch (error) {
   resultCode = 1

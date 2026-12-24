@@ -5,7 +5,11 @@ import { Delivery, redis, log } from '../config/db.ts'
 import { state } from '../services/cricket/match.ts'
 import { channel } from '../constants/events.ts'
 type Peer = { last: number; buffer: Map<number, Buffer>; replaying: boolean; alive: boolean }
-export async function hub(server: Server, origins: string[]) {
+type LiveSession = {
+  prepare: () => Promise<void>
+  activity: (clients: number) => void
+}
+export async function hub(server: Server, origins: string[], session?: LiveSession) {
   const wss = new WebSocketServer({
     server,
     path: '/ws',
@@ -40,7 +44,7 @@ export async function hub(server: Server, origins: string[]) {
   }
   if (sub) {
     sub.on('messageBuffer', (_, frame: Buffer) => broadcast(JSON.parse(frame.toString()), frame))
-    await sub.subscribe(channel)
+    if (!session) await sub.subscribe(channel)
   }
   const publish = async (e: any) => {
     const frame = Buffer.from(JSON.stringify(e))
@@ -76,6 +80,23 @@ export async function hub(server: Server, origins: string[]) {
     p.buffer.clear()
     p.replaying = false
   }
+  let subscribing: Promise<unknown> | undefined
+  async function start(ws: WebSocket, p: Peer) {
+    if (session) {
+      await session.prepare()
+      // Subscribe before reading the checkpoint so no delivery can fall into the gap.
+      if (sub) {
+        subscribing ??= sub.subscribe(channel).catch((error) => {
+          subscribing = undefined
+          throw error
+        })
+        await subscribing
+      }
+      if (ws.readyState !== WebSocket.OPEN) return
+    }
+    await replay(ws, p)
+    if (ws.readyState === WebSocket.OPEN) session?.activity(clients.size)
+  }
   wss.on('connection', (ws, req) => {
     const q = new URL(req.url!, 'http://localhost').searchParams,
       last = Number(q.get('since') || 0)
@@ -83,13 +104,26 @@ export async function hub(server: Server, origins: string[]) {
       return ws.close(1008, 'Invalid room or sequence')
     const p: Peer = { last, buffer: new Map(), replaying: true, alive: true }
     clients.set(ws, p)
-    ws.on('close', () => clients.delete(ws))
+    ws.on('close', () => {
+      clients.delete(ws)
+      if (session && !clients.size) {
+        session.activity(0)
+        if (sub && subscribing) {
+          subscribing = undefined
+          void sub.unsubscribe(channel).catch(() => log.warn('Feed unsubscribe failed'))
+        }
+      }
+    })
       .on('error', () => ws.terminate())
       .on('pong', () => (p.alive = true))
       .on('message', () => ws.close(1008, 'Read only'))
-    replay(ws, p).catch(() => ws.terminate())
+    start(ws, p).catch(() => {
+      log.warn('Live session initialization failed')
+      ws.terminate()
+    })
   })
   const ping = setInterval(async () => {
+    if (!clients.size) return
     const m = await state().catch(() => null)
     for (const [ws, p] of clients) {
       if (!p.alive || (!p.replaying && m && m.seq > p.last && Date.now() - m.updatedAt > 1000))
@@ -99,7 +133,8 @@ export async function hub(server: Server, origins: string[]) {
         ws.ping()
       }
     }
-  }, 20000)
+  }, 20000).unref()
+  sub?.on('error', () => log.warn('Live feed subscription unavailable'))
   sub?.on('reconnecting', () => {
     log.warn('Redis reconnecting')
     for (const ws of clients.keys()) ws.terminate()

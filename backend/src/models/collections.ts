@@ -152,4 +152,9 @@ export const Subscription = model(
   { endpoint: String, keys: Object, lastSeq: Number, matchAlerts: Boolean },
   ['endpoint'],
 )
-export const Outbox = model('outboxEvents', { ...event, payload: Object }, delivery, { seq: 1 })
+export const Outbox = model(
+  'outboxEvents',
+  { ...event, payload: Object, leaseUntil: Number },
+  delivery,
+  { seq: 1 },
+)

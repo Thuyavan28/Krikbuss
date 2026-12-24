@@ -5,7 +5,7 @@ import { ChevronRight, Trophy } from 'lucide-react'
 import { api } from '../../services/api'
 import { useLive } from '../../stores/live'
 export function Leaders({ compact = false }: { compact?: boolean }) {
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, isPaused, error } = useQuery({
     queryKey: ['leaders'],
     queryFn: () => api('/leaderboard'),
   })
@@ -39,7 +39,7 @@ export function Leaders({ compact = false }: { compact?: boolean }) {
         ))
       ) : (
         <p className="pad">
-          {error?.message ||
+          {isPaused ? 'Reconnect to load rankings.' : error?.message ||
             (isLoading ? 'Loading rankings…' : 'Rankings appear after the first prediction settles.')}
         </p>
       )}

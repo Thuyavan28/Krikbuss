@@ -38,7 +38,21 @@ self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url)
   if (u.origin !== location.origin || e.request.method !== 'GET' || u.pathname.startsWith('/api/'))
     return
-  if (e.request.mode === 'navigate') e.respondWith(fetch(e.request).catch(() => caches.match('/')))
+  if (e.request.mode === 'navigate') {
+    // Never make a previously installed scorecard wait for a stalled network.
+    e.respondWith((async () => {
+      const cache = await caches.open(cacheName)
+      const saved = await cache.match('/')
+      if (!saved) return fetch(e.request)
+      if (!self.navigator.onLine) return saved
+      try {
+        const live = await fetch(e.request, { signal: AbortSignal.timeout(3500) })
+        return live.status >= 500 ? saved : live
+      } catch {
+        return saved
+      }
+    })())
+  }
   else if (
     self.assets?.includes(u.pathname) ||
     [

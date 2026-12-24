@@ -85,7 +85,7 @@ function Feature({ snapshot, connected }: { snapshot?: Snapshot; connected: bool
   const user = useLive((s) => s.session?.user),
     restoring = useLive((s) => s.restoring)
   const [newHere, set] = useState(!localStorage.welcomed)
-  const welcome = !user && newHere && !restoring,
+  const welcome = !user && newHere && (!restoring || !localStorage.signedIn),
     m = snapshot?.match,
     i = m && current(m)
   return (
@@ -447,12 +447,12 @@ function Overs({ data }: { data: Past }) {
 export function ArchivePage({ id, tab }: { id: number; tab: string }) {
   const { state } = useLocation()
   const back = state?.fromHome ? '/' : '/matches/completed'
-  const { data, error, refetch } = usePast(id)
+  const { data, error, refetch, isPaused } = usePast(id)
   if (!data)
-    return error || !id ? (
+    return error || !id || isPaused ? (
       <div className="panel pad stack">
         <h2>Match unavailable</h2>
-        <p>{error?.message}</p>
+        <p>{isPaused ? 'Reconnect to open this archived match.' : error?.message}</p>
         <button className="primary" onClick={() => refetch()}>
           Retry
         </button>

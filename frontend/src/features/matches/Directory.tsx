@@ -255,7 +255,7 @@ function MatchRows({
     ) : fixtures.data?.length ? (
       fixtures.data.map((f) => <UpcomingRow item={f} key={f.cycleId} />)
     ) : (
-      empty(fixtures.error?.message || 'No scheduled matches.')
+      empty(fixtures.isPaused ? 'Reconnect to load fixtures.' : fixtures.error?.message || 'No scheduled matches.')
     )
   ) : archive.isLoading ? (
     <Trace label="Loading results" />
@@ -295,7 +295,7 @@ function MatchRows({
       )}
     </>
   ) : (
-    empty(archive.error?.message || 'Results appear after the first match finishes.')
+    empty(archive.isPaused ? 'Reconnect to load results.' : archive.error?.message || 'Results appear after the first match finishes.')
   )
 }
 export function FixturePage({ id, match: m }: { id: number; match: Match }) {
@@ -332,7 +332,7 @@ export function FixturePage({ id, match: m }: { id: number; match: Match }) {
       <Trace label="Loading fixture" />
     ) : (
       <section className="pad stack">
-        <p>{fixtures.error?.message || 'This fixture is no longer on the schedule.'}</p>
+        <p>{fixtures.isPaused ? 'Reconnect to load this fixture.' : fixtures.error?.message || 'This fixture is no longer on the schedule.'}</p>
         <Link to="/matches/upcoming">Upcoming matches</Link>
       </section>
     )

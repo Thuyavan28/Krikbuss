@@ -1,7 +1,7 @@
 import { upload } from '../../services/api'
 import { signIn, logout } from '../../services/auth.service'
 import { sidesOf } from '../../../../shared/model'
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useLayoutEffect, useState, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import {
   Camera,
@@ -20,6 +20,7 @@ import {
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { GoogleButton } from '../auth/GoogleButton'
+import { useOnline } from '../../hooks/useOnline'
 import { Action } from '../../components/ui/Action'
 import { Logo } from '../../components/common/Logo'
 import { History } from '../predictions/Predictions'
@@ -176,6 +177,12 @@ function finish(after?: () => void) {
   }
 }
 export function Auth({ signup }: { signup: boolean }) {
+  const online = useOnline()
+  const root = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const dialog = root.current?.closest('[role="dialog"]')
+    if (dialog) dialog.scrollTop = 0
+  }, [signup])
   const {
     register,
     handleSubmit,
@@ -210,7 +217,7 @@ export function Auth({ signup }: { signup: boolean }) {
     finish(after)
   }
   const onSubmit = handleSubmit(async ({ name, email, password }) => {
-    if (read().working) return
+    if (read().working || !navigator.onLine) return
     patch({ working: true })
     submit(true)
     err('')
@@ -231,7 +238,7 @@ export function Auth({ signup }: { signup: boolean }) {
     }
   })
   return (
-    <div className="join">
+    <div className="join" ref={root}>
       <div className="authArt" aria-hidden="true" />
       <div className="joinBody">
         <Logo />
@@ -243,6 +250,14 @@ export function Auth({ signup }: { signup: boolean }) {
               ? 'Sign in to continue where you left off.'
               : 'Sign in to see your picks and join the Fan Zone.'}
         </p>
+        {!retry && (
+          <>
+            <div inert={submitting}>
+              <GoogleButton signup={signup} done={complete} />
+            </div>
+            <div className="divider">or use email</div>
+          </>
+        )}
         <form
           onSubmit={
             retry
@@ -329,6 +344,7 @@ export function Auth({ signup }: { signup: boolean }) {
             )}
             {error && <p role="alert">{error}</p>}
             <Action
+              disabled={!online}
               busy={submitting || photo.progress != null}
               failed={!!error}
               variant={photo.progress != null ? 'trace' : 'seam'}
@@ -350,10 +366,6 @@ export function Auth({ signup }: { signup: boolean }) {
           </button>
         ) : (
           <>
-            <div className="divider">or continue with</div>
-            <div inert={submitting}>
-              <GoogleButton done={complete} />
-            </div>
             <button
               className="swap"
               disabled={working}

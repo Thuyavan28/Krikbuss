@@ -3,6 +3,13 @@ import { root } from '../constants/match'
 import { read, patch, queries, sheet } from '../stores/live'
 import type { User } from '../../../shared/model'
 
+// Release pending forms immediately on disconnect. Never replay a write on reconnect.
+let network = new AbortController()
+window.addEventListener('offline', () => {
+  network.abort()
+  network = new AbortController()
+})
+
 function failure(
   status: number,
   path: string,
@@ -29,7 +36,9 @@ export async function api<T = any>(
   data?: unknown,
   method = data === undefined ? 'GET' : 'POST',
   signal?: AbortSignal,
+  timeoutMs = 12000,
 ): Promise<T> {
+  if (!navigator.onLine) throw failure(0, path)
   const token = read().session?.token
   const headers = new Headers({ Accept: 'application/json' })
   if (token) headers.set('Authorization', 'Bearer ' + token)
@@ -40,14 +49,15 @@ export async function api<T = any>(
     body = JSON.stringify(data)
   }
   const url = apiUrl(path.startsWith('/api/') ? path : root + path)
-  const timeout = AbortSignal.timeout(12000)
+  const timeout = AbortSignal.timeout(timeoutMs)
+  const connection = network.signal
   try {
     const res = await fetch(url, {
       method,
       headers,
       body,
       credentials: 'same-origin',
-      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+      signal: AbortSignal.any(signal ? [signal, timeout, connection] : [timeout, connection]),
     })
     const text = await res.text()
     let result
@@ -61,6 +71,7 @@ export async function api<T = any>(
     if (!res.ok) throw failure(res.status, path, token, result)
     return result as T
   } catch (e) {
+    if (connection.aborted) throw failure(0, path)
     if (signal?.aborted) throw e
     if (timeout.aborted) throw Object.assign(Error('Request timed out. Please retry.'), { status: 408 })
     if (e instanceof TypeError) throw failure(0, path, token)
@@ -72,6 +83,7 @@ export async function api<T = any>(
 export function upload(blob: Blob, update: (percentage: number) => void, signal?: AbortSignal) {
   return new Promise<User>((resolve, reject) => {
     const path = '/api/me/photo'
+    if (!navigator.onLine) return reject(failure(0, path))
     const token = read().session?.token
     if (!token) return reject(failure(401, path))
     if (signal?.aborted) return reject(signal.reason)
@@ -85,7 +97,11 @@ export function upload(blob: Blob, update: (percentage: number) => void, signal?
     }
     const cancel = () => request.abort()
     signal?.addEventListener('abort', cancel, { once: true })
-    request.onloadend = () => signal?.removeEventListener('abort', cancel)
+    window.addEventListener('offline', cancel)
+    request.onloadend = () => {
+      window.removeEventListener('offline', cancel)
+      signal?.removeEventListener('abort', cancel)
+    }
     request.onabort = () => reject(signal?.reason || Error('Upload cancelled.'))
     request.onload = () =>
       request.status === 200

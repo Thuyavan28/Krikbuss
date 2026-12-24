@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import { read, patch } from '../../stores/live'
 import { type Session } from '../../types/session'
 import { Trace } from '../../components/loaders/Trace'
+import { useOnline } from '../../hooks/useOnline'
 type Credential = { credential?: string }
 type Identity = {
   initialize(config: {
@@ -37,7 +38,7 @@ function identity(): Promise<Identity> {
         reject(new Error('Google sign-in did not load'))
       }
     }
-    const timer = window.setTimeout(() => finish(), 8000)
+    const timer = window.setTimeout(() => finish(), 5000)
     script.src = 'https://accounts.google.com/gsi/client'
     script.async = true
     script.onload = () => finish(currentIdentity())
@@ -68,17 +69,12 @@ function GoogleMark() {
     </svg>
   )
 }
-export function GoogleButton({ done }: { done: (s: Session) => Promise<void> }) {
+export function GoogleButton({ signup, done }: { signup: boolean; done: (s: Session) => Promise<void> }) {
+  const online = useOnline()
+  const label = signup ? 'Sign up with Google' : 'Sign in with Google'
   const callback = useRef(done)
   callback.current = done
-  const { data, isLoading, isError, refetch } = useQuery<{
-    googleClientId: string | null
-    allowedOrigins: string[]
-  }>({
-    queryKey: ['google-config'],
-    queryFn: () => googleConfig(),
-    staleTime: 60000,
-  })
+  const { data, isPending, isFetching, refetch } = useQuery({ ...googleConfig, enabled: online })
   const allowed =
     !!data &&
     (data.allowedOrigins.includes(location.origin) ||
@@ -112,18 +108,21 @@ export function GoogleButton({ done }: { done: (s: Session) => Promise<void> }) 
     }
   }
   useEffect(() => {
-    if (!clientId || link) return
+    if (!online || !clientId || link) return
     const target = box.current!
     let active = true
     let observer: ResizeObserver | undefined
     let timer = 0
+    let deadline = 0
     let attempts = 0
     show('loading')
     function unavailable() {
       if (!active) return
+      clearTimeout(deadline)
       observer?.disconnect()
       target.replaceChildren()
-      if (attempts === 1 && navigator.onLine) timer = window.setTimeout(load, 650)
+      if (attempts === 1 && navigator.onLine && performance.now() - started < 3000)
+        timer = window.setTimeout(load, 650)
       else show('retry')
     }
     function load() {
@@ -144,47 +143,77 @@ export function GoogleButton({ done }: { done: (s: Session) => Promise<void> }) 
             configuredFor = clientId!
           }
           let lastWidth = 0
+          function checkFrame() {
+            const frame = target.querySelector('iframe')
+            if (!active || !frame || frame.offsetHeight < 32 || frame.style.visibility === 'hidden') return
+            clearTimeout(deadline)
+            show('ready')
+          }
           function render() {
             if (!active) return
-            const width = Math.min(400, target.parentElement?.clientWidth || target.clientWidth)
+            const width = Math.min(400, target.clientWidth)
             if (!width || width === lastWidth) return
             lastWidth = width
             try {
+              clearTimeout(deadline)
+              show('loading')
+              const previous = target.querySelector('iframe')
+              if (previous) observer?.unobserve(previous)
               target.replaceChildren()
               id.renderButton(target, {
                 type: 'standard',
                 theme: 'outline',
                 size: 'large',
-                text: 'continue_with',
+                text: signup ? 'signup_with' : 'signin_with',
                 width,
                 click_listener: () => err(''),
               })
-              if (!target.childElementCount) return unavailable()
-              show('ready')
+              // GIS can insert a wrapper before its iframe is usable.
+              const frame = target.querySelector('iframe')
+              if (!frame && target.querySelector('button, [role="button"]')) return show('ready')
+              if (!frame) return unavailable()
+              frame.addEventListener('load', checkFrame, { once: true })
+              observer?.observe(frame)
+              deadline = window.setTimeout(unavailable, 6000)
             } catch {
               unavailable()
             }
           }
-          observer = new ResizeObserver(render)
+          observer = new ResizeObserver(() => {
+            render()
+            checkFrame()
+          })
           observer.observe(target)
           render()
         })
         .catch(unavailable)
     }
-    const reconnect = () => retry((n) => n + 1)
-    window.addEventListener('online', reconnect)
+    const started = performance.now()
     load()
     return () => {
       active = false
-      window.removeEventListener('online', reconnect)
       clearTimeout(timer)
+      clearTimeout(deadline)
       observer?.disconnect()
       target.replaceChildren()
       handleCredential = undefined
     }
-  }, [clientId, link, attempt, origin])
-  if (isLoading) return <Trace label="Checking sign-in options" compact />
-  if (isError && !data)
+  }, [clientId, link, attempt, origin, online, signup])
+  const placeholder = (
+    <button type="button" className="googleAction" disabled aria-busy={online}>
+      <GoogleMark />
+      {label}
+    </button>
+  )
+  if (!online)
+    return (
+      <div className="google">
+        {placeholder}
+        <small role="status">You’re offline. Reconnect to {signup ? 'create your account' : 'sign in'}.</small>
+      </div>
+    )
+  if (!data && (isPending || isFetching)) return placeholder
+  if (!data)
     return (
       <button className="googleAction" onClick={() => void refetch()}>
         <GoogleMark />
@@ -206,13 +235,8 @@ export function GoogleButton({ done }: { done: (s: Session) => Promise<void> }) 
   }
   return (
     <div className="google">
-      <div className="googleMount" hidden={!!link || busy} ref={box} />
-      {!link && !busy && phase === 'loading' && (
-        <div className="googleAction" role="status">
-          <GoogleMark />
-          Loading Google sign-in…
-        </div>
-      )}
+      <div className="googleMount" hidden={!!link || busy} data-ready={phase === 'ready'} ref={box} />
+      {!link && !busy && phase === 'loading' && placeholder}
       {!link && !busy && phase === 'retry' && (
         <>
           <button type="button" className="googleAction" onClick={() => retry((n) => n + 1)}>

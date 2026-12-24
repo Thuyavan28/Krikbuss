@@ -100,7 +100,7 @@ export function App() {
   const restoring = useLive((s) => s.restoring)
   const googlePending = useRef(googleEntry)
   useEffect(() => {
-    if (!googlePending.current || restoring) return
+    if (!googlePending.current || (restoring && localStorage.signedIn)) return
     googlePending.current = false
     if (!session) sheet('Sign in')
   }, [restoring, session])
@@ -125,6 +125,7 @@ function Board() {
     connected = useLive((s) => s.connected),
     issue = useLive((s) => s.issue),
     reduce = useLive((s) => s.reduce)
+  const unavailable = !!issue && !snapshot && !path.startsWith('/archive/')
   const hub = top.some((t) => t[0] === path),
     live = path === '/live'
   return (
@@ -136,11 +137,19 @@ function Board() {
       {issue && (
         <div className="banner" role="status">
           <WifiOff size={16} />
-          <Trace label={issue} compact />
-          {snapshot ? ' · Saved at ' + time(snapshot.match.updatedAt) : ' · Waiting for match data'}
+          {issue}
+          {snapshot && ' · Saved at ' + time(snapshot.match.updatedAt)}
         </div>
       )}
-      {path.startsWith('/matches') || path.startsWith('/fixture/') ? (
+      {unavailable ? (
+        <section className="panel pad stack">
+          <h2>{issue === 'Offline' ? 'No saved match on this device' : 'Can’t reach the match yet'}</h2>
+          <p>Scores will load automatically when your connection returns.</p>
+          <button className="chip" onClick={() => window.dispatchEvent(new Event('krikbuzz:retry'))}>
+            Try again
+          </button>
+        </section>
+      ) : path.startsWith('/matches') || path.startsWith('/fixture/') ? (
         !snapshot ? (
           <Trace label="Loading matches" />
         ) : path.startsWith('/fixture/') ? (

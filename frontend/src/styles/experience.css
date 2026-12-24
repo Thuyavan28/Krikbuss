@@ -1061,9 +1061,6 @@ body:has(.dialog[data-state='open']) .toast {
   max-width: 100%;
   grid-template-columns: minmax(0, 1fr);
 }
-.google > div > div {
-  margin: auto;
-}
 .joinBody input[type='file'] {
   display: none;
 }
@@ -1207,26 +1204,37 @@ body:has(.dialog[data-state='open']) .toast {
   margin-inline: auto;
 }
 .googleMount {
-  display: flex;
-  justify-content: center;
+  display: grid;
+  align-items: center;
+  min-height: 44px;
 }
 .googleMount[hidden] {
   display: none;
 }
 .googleMount:empty {
-  height: 0;
   position: absolute;
-  visibility: hidden;
+  inset: 0 0 auto;
+  pointer-events: none;
+}
+.googleMount:not(:empty) + .googleAction[aria-busy='true'] {
+  display: none;
 }
 .google {
   position: relative;
+}
+.googleMount > div {
+  margin-inline: auto;
+}
+.google small {
+  color: var(--sub);
+  margin: 0;
 }
 .googleAction {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-height: 42px;
+  min-height: 44px;
   padding: 8px 12px;
   background: #fff;
   color: #1f1f1f;

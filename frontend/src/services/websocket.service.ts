@@ -4,14 +4,16 @@ import { patch, read, notify, queries, save } from '../stores/live'
 import { applyTheme } from '../utils/theme'
 import { chime } from '../utils/chime'
 import { WS_BASE_URL } from '../config/env'
-import { restore } from './auth.service'
-import { loadSnapshot, health } from './match.service'
+import { restore, googleConfig } from './auth.service'
+import { loadSnapshot } from './match.service'
 let client: WebSocket,
   timer: number,
   generation = 0,
   tries = 0
-export async function start() {
-  void restore()
+async function restoreAccount() {
+  if (read().session) return
+  if (!localStorage.signedIn) void queries.prefetchQuery(googleConfig)
+  await restore()
     .then((session) => {
       if (session && !read().session) {
         patch({ session })
@@ -22,11 +24,14 @@ export async function start() {
     })
     .catch(() => {})
     .finally(() => patch({ restoring: false }))
+}
+export async function start() {
+  if (navigator.onLine) void restoreAccount()
+  else patch({ restoring: false, issue: 'Offline' })
   const old = await get<Snapshot>('demo').catch(() => null)
   if (old?.match && old.balls) patch({ snapshot: old })
   function retry() {
     generation++
-    if (read().connected && !read().sheet) notify('Connection lost · Reconnecting to live scores')
     patch({ connected: false, issue: navigator.onLine ? 'Reconnecting' : 'Offline' })
     clearTimeout(timer)
     if (!navigator.onLine) return
@@ -45,9 +50,6 @@ export async function start() {
         const snap = await loadSnapshot()
         if (turn !== generation) return
         save(snap)
-      } else if (tries) {
-        await health()
-        if (turn !== generation) return
       }
     } catch {
       if (turn === generation) retry()
@@ -59,8 +61,20 @@ export async function start() {
     const url = new URL(WS_BASE_URL)
     url.searchParams.set('matchId', 'demo')
     url.searchParams.set('since', String(since))
-    const ws = (client = new WebSocket(url.toString()))
+    let ws: WebSocket
+    try {
+      ws = client = new WebSocket(url.toString())
+    } catch {
+      return retry()
+    }
+    const handshake = window.setTimeout(() => {
+      if (ws === client && turn === generation) {
+        ws.close()
+        retry()
+      }
+    }, 15000)
     ws.onclose = () => {
+      clearTimeout(handshake)
       if (ws === client && turn === generation) retry()
     }
     ws.onmessage = ({ data }) => {
@@ -116,6 +130,7 @@ export async function start() {
         }
       }
       if (e.type === 'sync') {
+        clearTimeout(handshake)
         if (e.seq !== last) return ws.close()
         save({
           match: e.match,
@@ -127,7 +142,8 @@ export async function start() {
         missed = []
         tries = 0
         patch({ connected: true, issue: '' })
-        void queries.invalidateQueries()
+        // Resync match data without interrupting a pending identity provider lookup.
+        void queries.invalidateQueries({ predicate: (q) => q.queryKey[0] !== googleConfig.queryKey[0] })
       }
       if (e.type === 'commentary' && s)
         save({
@@ -153,6 +169,11 @@ export async function start() {
     client?.close()
     retry()
   })
-  window.addEventListener('online', connect)
+  window.addEventListener('online', () => {
+    patch({ issue: 'Reconnecting' })
+    void restoreAccount()
+    void connect()
+  })
+  window.addEventListener('krikbuzz:retry', connect)
   await connect()
 }

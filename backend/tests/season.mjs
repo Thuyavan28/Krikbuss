@@ -42,7 +42,7 @@ try {
   }
   await Delivery.insertMany(balls)
   await Game.create({ id: m.id, state: m, version: m.version, nextAt: Date.now() + 180000 })
-  server = spawn(process.execPath, ['--import', 'tsx', 'src/server.ts', '--built'], {
+  server = spawn(process.execPath, ['--import', 'tsx', 'src/runtime.ts', '--built'], {
     stdio: 'ignore',
     windowsHide: true,
   })

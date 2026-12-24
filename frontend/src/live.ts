@@ -172,7 +172,11 @@ export async function start() {
     const since = read().snapshot!.match.seq
     let last = since,
       missed: Ball[] = []
-    const url = new URL('/ws', import.meta.env.VITE_BACKEND_ORIGIN?.trim() || location.origin)
+    const url = new URL('/ws',
+      import.meta.env.VITE_REALTIME_ORIGIN?.trim() ||
+      import.meta.env.VITE_BACKEND_ORIGIN?.trim() ||
+      location.origin,
+    )
     url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:'
     url.searchParams.set('matchId', 'demo')
     url.searchParams.set('since', String(since))

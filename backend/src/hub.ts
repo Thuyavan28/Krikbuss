@@ -2,7 +2,7 @@ import { WebSocketServer, WebSocket } from 'ws'
 import type { Server } from 'node:http'
 import { Delivery, redis, log } from './db.ts'
 import { state } from './match.ts'
-const channel = process.env.VITEST ? 'krik.test' : 'krik.demo.v1'
+import { channel } from './events.ts'
 type Peer = { last: number; buffer: Map<number, Buffer>; replaying: boolean; alive: boolean }
 export async function hub(server: Server, origins: string[]) {
   const wss = new WebSocketServer({

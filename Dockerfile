@@ -24,4 +24,4 @@ COPY backend/src ./src
 COPY shared /app/shared
 USER node
 EXPOSE 4180
-CMD ["node","--import","tsx","src/server.ts","--built"]
+CMD ["node","--import","tsx","src/runtime.ts","--built"]

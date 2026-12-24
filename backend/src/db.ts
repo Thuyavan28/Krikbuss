@@ -1,5 +1,6 @@
 import { rosters, clubXI } from '../../shared/roster.ts'
 import './env.ts'
+import { productionIssues } from './config.ts'
 import mongoose, { Schema } from 'mongoose'
 import { randomBytes } from 'node:crypto'
 import { mkdirSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
@@ -9,22 +10,12 @@ import { Redis } from 'ioredis'
 import pino from 'pino'
 import { teams } from '../../shared/model.ts'
 export const env = process.env,
-  prod = env.NODE_ENV === 'production',
+  prod = env.NODE_ENV === 'production' || process.env.KRIKBUZZ_HTTP_ONLY === 'true',
   log = pino({ level: env.VITEST ? 'silent' : 'info' })
-if (prod)
-  for (const key of [
-    'MONGODB_URI',
-    'REDIS_URL',
-    'FRONTEND_URL',
-    'JWT_SECRET',
-    'VAPID_PUBLIC_KEY',
-    'VAPID_PRIVATE_KEY',
-    'VAPID_SUBJECT',
-    'GEMINI_MODEL',
-  ])
-    if (!env[key]) throw Error('Missing ' + key)
-if (prod && !env.GEMINI_API_KEY?.trim() && !env.GEMINI_API_KEY_FALLBACK?.trim())
-  throw Error('Missing Gemini credentials')
+if (prod) {
+  const issues = productionIssues(env)
+  if (issues.length) throw Error('Missing or invalid settings: ' + issues.join(', '))
+}
 const localDir = resolve(import.meta.dirname, '../../.local')
 if (!prod) {
   mkdirSync(localDir, { recursive: true })
@@ -47,7 +38,14 @@ push.setVapidDetails(
   env.VAPID_PUBLIC_KEY!,
   env.VAPID_PRIVATE_KEY!,
 )
-export const redis = env.REDIS_URL ? new Redis(env.REDIS_URL, { maxRetriesPerRequest: 1 }) : null
+export const redis = env.REDIS_URL
+  ? new Redis(env.REDIS_URL, {
+      maxRetriesPerRequest: 1,
+      lazyConnect: process.env.KRIKBUZZ_HTTP_ONLY === 'true',
+      connectTimeout: 8000,
+    })
+  : null
+redis?.on('error', () => log.warn('Redis connection unavailable'))
 function model(
   name: string,
   fields: Record<string, any>,
@@ -209,7 +207,7 @@ export let canBatchCollections = false
 let closeLocal: (() => Promise<unknown>) | undefined
 export async function connect() {
   let uri = env.MONGODB_URI
-  if (!uri) {
+  if (process.env.KRIKBUZZ_HTTP_ONLY !== 'true' && !uri) {
     const { MongoMemoryReplSet } = await import('mongodb-memory-server-core')
     const dbPath = resolve(localDir, 'mongo')
     mkdirSync(dbPath, { recursive: true })
@@ -221,11 +219,15 @@ export async function connect() {
     uri = local.getUri('krikbuzz')
     closeLocal = () => local.stop({ doCleanup: false })
   }
-  await mongoose.connect(uri, { serverSelectionTimeoutMS: 8000 })
+  if (!uri) throw new Error('Missing MONGODB_URI')
+  await mongoose.connect(uri, {
+    serverSelectionTimeoutMS: 8000,
+    ...(process.env.KRIKBUZZ_HTTP_ONLY === 'true' ? { maxPoolSize: 5, maxIdleTimeMS: 60000 } : {}),
+  })
   const hello = await mongoose.connection.db!.command({ hello: 1 })
   canBatchCollections = hello.maxWireVersion >= 25
   await Promise.all(Object.values(mongoose.models).map((m) => m.init()))
-  await seedRoster()
+  if (process.env.KRIKBUZZ_HTTP_ONLY !== 'true') await seedRoster()
 }
 export async function seedRoster() {
   for (const [k, t] of teams.entries()) {

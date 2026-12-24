@@ -17,4 +17,4 @@ Object.assign(process.env, {
   GATEWAY_ONLY: 'false',
 })
 process.argv.push('--built')
-await import('../src/server.ts')
+await import('../src/runtime.ts')

@@ -61,7 +61,7 @@ async function post(port, path, body, token) {
   return { status: response.status, data: await response.json() }
 }
 async function start(port, gateway, ms, provider = false) {
-  const c = launch(process.execPath, ['--import', 'tsx', 'src/server.ts', '--built'], {
+  const c = launch(process.execPath, ['--import', 'tsx', 'src/runtime.ts', '--built'], {
     ...process.env,
     NODE_ENV: 'test',
     VITEST: '1',

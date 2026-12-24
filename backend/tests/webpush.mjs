@@ -17,7 +17,7 @@ Object.assign(process.env, {
   VITEST: '1',
 })
 const db = await import('../src/db.ts')
-const { api } = await import('../src/app.ts')
+const { api } = await import('../src/routes.ts')
 const { init, tick } = await import('../src/match.ts')
 const { wickets } = await import('../src/jobs.ts')
 const server = createServer(

@@ -216,14 +216,18 @@ Krikbuss/
 ├── backend/
 │   ├── package.json       API, storage, WebSocket and worker dependencies
 │   ├── package-lock.json  Locked backend dependencies
+│   ├── api/index.mjs      Vercel HTTP function entry point
+│   ├── vercel.json        Function build and HTTP routing
+│   ├── scripts/           Bundle, configuration and deployment checks
 │   ├── tests/             API, scoring, season and load checks
 │   ├── vitest.config.ts   Backend test configuration
 │   ├── .env.example       Server configuration template
 │   ├── tsconfig.json      Backend type checks
 │   └── src/
 │       ├── env.ts         Backend environment loader
-│       ├── server.ts      HTTP server, producer timer and shutdown
-│       ├── app.ts         REST routes, validation and allowed origins
+│       ├── runtime.ts     Persistent server, producer timer and shutdown
+│       ├── http.ts        Express handler for Vercel
+│       ├── routes.ts      REST routes, validation and allowed origins
 │       ├── auth.ts        Accounts, sessions, Google identity and photos
 │       ├── db.ts          Mongoose collections, indexes and local replica set
 │       ├── engine.ts      Ball outcomes, strike rotation and innings rules
@@ -429,6 +433,12 @@ The cluster test starts its own Redis-compatible process. It looks for `redis-se
 For a quick manual check, open two browser windows. Disconnect one after a ball, allow several deliveries in the other, and reconnect. Both should converge on the same score and sequence. Check that the archived score stays fixed when the next match starts.
 
 ## Deployment
+
+### Vercel API and frontend
+
+Follow the [Vercel deployment guide](backend/DEPLOYMENT.md) for both projects, secrets, origin settings and acceptance tests. Select **Other** with root `backend` for the API and **Vite** with root `frontend` for the web client. Enable access to `shared/` for both. Keep one persistent match server for WebSockets, scoring, BullMQ and notifications.
+
+The web client proxies `/api` to `VITE_BACKEND_ORIGIN` and connects to `/ws` at `VITE_REALTIME_ORIGIN`. The following alternative uses a single persistent backend for both and leaves `VITE_REALTIME_ORIGIN` empty.
 
 ### Vercel frontend with a persistent match server
 

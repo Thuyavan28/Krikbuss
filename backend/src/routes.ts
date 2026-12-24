@@ -23,7 +23,7 @@ import { state, tick, predict, history, interval } from './match.ts'
 import { buckets } from '../../shared/model.ts'
 import { moderate, moderation, answer, type Publish } from './ai.ts'
 import { ready, moderationStatus } from './gemini.ts'
-import { subscription } from './jobs.ts'
+import { subscription } from './subscription.ts'
 export const port = Number(env.PORT || 4180)
 const localOrigins = [port, 5173, 4173].flatMap((p) => [
   'http://localhost:' + p,
@@ -32,8 +32,11 @@ const localOrigins = [port, 5173, 4173].flatMap((p) => [
 export const origins = env.FRONTEND_URL
   ? env.FRONTEND_URL.split(',').map((origin) => origin.trim())
   : localOrigins
-export function api(publish: Publish, metrics: () => Promise<object>) {
+export function api(publish: Publish, metrics: () => Promise<object>, prepare?: () => Promise<void>) {
   const app = express()
+  // Use the address supplied by Vercel's last proxy for per-client rate limits.
+  // Local and persistent servers continue to use the direct peer.
+  if (prepare && env.VERCEL === '1') app.set('trust proxy', 1)
   app.use(
     helmet({
       referrerPolicy: {
@@ -59,8 +62,9 @@ export function api(publish: Publish, metrics: () => Promise<object>) {
     res.set('Cache-Control', 'no-store')
     next()
   })
+  if (prepare)
+    app.get('/', (_, res) => res.json({ service: 'Krikbuzz Live API', health: '/api/health' }))
   app.get('/api/health', (_, res) => res.json({ status: 'ok' }))
-  auth(app)
   app.get('/api/auth/google/config', (_, res) =>
     res.json({
       googleClientId: env.GOOGLE_CLIENT_ID || env.VITE_GOOGLE_CLIENT_ID || null,
@@ -71,6 +75,24 @@ export function api(publish: Publish, metrics: () => Promise<object>) {
         .map((x) => x.trim()),
     }),
   )
+  if (prepare) {
+    app.use('/api', async (_req, _res, next) => {
+      try {
+        await prepare()
+        next()
+      } catch {
+        fail(503, 'Match storage is unavailable. Please retry.')
+      }
+    })
+  }
+  app.get('/api/ready', async (_, res) => {
+    const hello = await mongoose.connection.db!.command({ hello: 1 })
+    const transactions = Boolean(hello.setName || hello.msg === 'isdbgrid')
+    const cache = !redis || (await redis.ping()) === 'PONG'
+    if (!transactions || !cache) fail(503, 'Storage is not ready.')
+    res.json({ status: 'ready' })
+  })
+  auth(app)
   app.get('/api/matches', async (_, res) => res.json([await state()]))
   const r = express.Router()
   app.use('/api/matches/demo', r)

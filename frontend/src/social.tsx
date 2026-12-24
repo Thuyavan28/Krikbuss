@@ -461,14 +461,15 @@ export function Admin() {
                 Sequence {m.seq} · Innings {m.innings} · {data.mode} · {data.interval} ms
               </p>
               <p>
-                {data.clients} connections · Dispatch {data.latency} ms · MongoDB{' '}
+                {data.clients != null && <>{data.clients} connections · Dispatch {data.latency} ms · </>}
+                MongoDB{' '}
                 {data.database ? 'online' : 'offline'} · Redis {data.redis}
               </p>
               <h3>Commentary jobs</h3>
               <p>
                 {Object.entries(data.queue || {})
                   .map(([k, v]) => k + ' ' + v)
-                  .join(' · ') || 'Local processing'}
+                  .join(' · ') || (data.clients == null ? 'Managed by the match server' : 'Local processing')}
               </p>
               <h3>Moderation</h3>
               <p>

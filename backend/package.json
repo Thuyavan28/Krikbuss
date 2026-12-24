@@ -3,16 +3,19 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx src/server.ts",
-    "start": "tsx src/server.ts",
-    "build": "tsc --noEmit",
-    "typecheck": "tsc --noEmit",
+    "dev": "tsx src/runtime.ts",
+    "start": "tsx src/runtime.ts",
+    "build": "npm run typecheck && node scripts/build.mjs",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.tests.json --noEmit",
     "keys": "web-push generate-vapid-keys",
-    "dev:full": "tsx src/server.ts --ui",
-    "start:full": "tsx src/server.ts --built",
-    "test": "vitest run --no-file-parallelism"
+    "dev:full": "tsx src/runtime.ts --ui",
+    "start:full": "tsx src/runtime.ts --built",
+    "test": "vitest run --no-file-parallelism",
+    "check:env": "node scripts/check-env.mjs",
+    "test:deployment": "node scripts/test-deployment.mjs"
   },
   "dependencies": {
+    "@types/node": "24.19.5",
     "bcrypt": "^6.0.0",
     "bullmq": "^6.9.0",
     "cors": "^2.8.6",
@@ -35,14 +38,23 @@
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
-    "@types/node": "^26.6.12",
     "@types/supertest": "^7.2.1",
     "@types/web-push": "^3.6.4",
     "@types/ws": "^8.18.2",
+    "esbuild": "0.28.2",
     "mongodb-memory-server-core": "^12.1.0",
     "playwright": "^1.66.1",
     "supertest": "^7.3.2",
-    "typescript": "^7.1.2",
+    "typescript": "7.1.2",
     "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "bcrypt@6.0.0": true,
+    "esbuild@0.28.2": true,
+    "msgpackr-extract@3.0.7": true,
+    "fsevents@2.3.3": false
+  },
+  "engines": {
+    "node": "24.x"
   }
 }

@@ -3,7 +3,7 @@ import request from 'supertest'
 import { MongoMemoryReplSet } from 'mongodb-memory-server-core'
 import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
-import { api } from '../src/app.ts'
+import { api } from '../src/routes.ts'
 import {
   User,
   Game,

@@ -1,30 +1,9 @@
 import { matchAlert, wicketAlert } from '../../shared/alerts.ts'
 import { Queue, Worker } from 'bullmq'
 import * as webpush from 'web-push'
-import { z } from 'zod'
 import { env, redis, Outbox, Subscription, log } from './db.ts'
 import { enrich, type Publish } from './ai.ts'
 import type { Ball, Match } from '../../shared/model.ts'
-export const subscription = z.object({
-  matchAlerts: z.boolean().optional(),
-  endpoint: z
-    .string()
-    .url()
-    .max(2048)
-    .refine((s) => {
-      const u = new URL(s)
-      return (
-        u.protocol === 'https:' &&
-        !u.username &&
-        !u.password &&
-        !u.port &&
-        /^(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|([\w-]+\.)*push\.apple\.com|([\w-]+\.)*notify\.windows\.com)$/.test(
-          u.hostname,
-        )
-      )
-    }),
-  keys: z.object({ auth: z.string().regex(/^[\w-]{22}$/), p256dh: z.string().regex(/^[\w-]{87}$/) }),
-})
 export async function wickets(ball: Ball, send = webpush.sendNotification, match?: Match) {
   const update = match && matchAlert(match, ball)
   const wicket = !match || ball.wicket

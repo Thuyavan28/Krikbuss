@@ -5,22 +5,22 @@ function publicHost(value?: string) {
   if (!host.startsWith('https://')) throw Error('Set a public HTTPS service origin on Vercel.')
   return host
 }
-const backend = publicHost(process.env.VITE_API_URL)
-const realtime = process.env.VITE_REALTIME_ORIGIN?.trim()
-const persistentRoutes = realtime
-  ? ['/api/matches/demo/admin', '/api/me/photo'].map((source) => ({
-      source,
-      destination: publicHost(realtime) + source,
-    }))
-  : []
+// The Git import form reads this literal before it can evaluate build variables.
 export const config = {
   framework: 'vite',
   installCommand: 'npm ci --include=dev --include=optional',
   buildCommand: 'npm run build',
   outputDirectory: 'dist',
-  rewrites: [
-    ...persistentRoutes,
-    { source: '/api/:path*', destination: backend + '/api/:path*' },
-    { source: '/(.*)', destination: '/index.html' },
-  ],
+  rewrites: [{ source: '/(.*)', destination: '/index.html' }],
+}
+
+// At build time put API routes before the single-page app fallback.
+const backend = publicHost(process.env.VITE_API_URL)
+config.rewrites.unshift({ source: '/api/:path*', destination: backend + '/api/:path*' })
+const realtime = process.env.VITE_REALTIME_ORIGIN?.trim()
+if (realtime) {
+  const host = publicHost(realtime)
+  for (const source of ['/api/matches/demo/admin', '/api/me/photo']) {
+    config.rewrites.unshift({ source, destination: host + source })
+  }
 }

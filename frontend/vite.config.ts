@@ -1,4 +1,4 @@
-import { defineConfig, loadEnv } from 'vite'
+import { defineConfig, loadEnv, type ProxyOptions } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwind from '@tailwindcss/vite'
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs'
@@ -6,12 +6,14 @@ import { resolve } from 'node:path'
 
 import { serviceOrigin } from './src/config/origin.ts'
 const root = import.meta.dirname
-const target = serviceOrigin(
-  process.env.VITE_API_URL || loadEnv('development', root).VITE_API_URL,
-  true,
-  'http://127.0.0.1:5000',
-)
-const proxy = { '/api': { target }, '/ws': { target, ws: true } }
+function apiProxy(mode: 'development' | 'production'): Record<string, ProxyOptions> {
+  const api = process.env.VITE_API_URL ?? loadEnv(mode, root).VITE_API_URL
+  if (mode === 'production' && !api?.trim()) return {}
+  const target = serviceOrigin(api, mode === 'development', 'http://127.0.0.1:5000')
+  // Send the destination Host header so hosted APIs can route preview requests.
+  const changeOrigin = target.startsWith('https://')
+  return { '/api': { target, changeOrigin }, '/ws': { target, changeOrigin, ws: true } }
+}
 
 export default defineConfig({
   root,
@@ -19,9 +21,9 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     fs: { allow: [root, resolve(root, '../shared')] },
-    proxy,
+    proxy: apiProxy('development'),
   },
-  preview: { port: 4173, strictPort: true, proxy },
+  preview: { port: 4173, strictPort: true, proxy: apiProxy('production') },
   plugins: [
     react(),
     tailwind(),

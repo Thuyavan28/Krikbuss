@@ -16,10 +16,10 @@ Object.assign(process.env, {
   GEMINI_API_KEY_FALLBACK: '',
   VITEST: '1',
 })
-const db = await import('../src/db.ts')
-const { api } = await import('../src/routes.ts')
-const { init, tick } = await import('../src/match.ts')
-const { wickets } = await import('../src/jobs.ts')
+const db = await import('../src/config/db.ts')
+const { api } = await import('../src/routes/api.ts')
+const { init, tick } = await import('../src/services/cricket/match.ts')
+const { wickets } = await import('../src/jobs/commentary.ts')
 const server = createServer(
   api(
     async () => {},

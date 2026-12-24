@@ -1,7 +1,7 @@
 import { config } from 'dotenv'
 import { Redis } from 'ioredis'
 import mongoose from 'mongoose'
-import { productionIssues } from '../src/config.ts'
+import { productionIssues } from '../src/validators/environment.ts'
 
 config({ quiet: true })
 const env = process.env
@@ -12,7 +12,7 @@ if (issues.length) {
 } else console.log('Production configuration present.')
 console.log(
   'Google OAuth:',
-  env.GOOGLE_CLIENT_ID || env.VITE_GOOGLE_CLIENT_ID
+  env.GOOGLE_CLIENT_ID
     ? 'client ID supplied, verify authorized browser origins separately'
     : 'optional, disabled',
 )
@@ -22,8 +22,13 @@ if (process.argv.includes('--online')) {
     try {
       await run()
       console.log(label, 'OK')
-    } catch {
-      console.error(label, 'failed')
+    } catch (error) {
+      // Driver errors can include hosts or connection details. Only print fixed diagnostics.
+      const rejected = error?.code === 18 ||
+        (error?.code === 8000 && /bad auth|authentication failed/i.test(error.message))
+      if (label === 'MongoDB transactions' && rejected)
+        console.error('MongoDB authentication failed. Check the Atlas database user and URL-encoded password in MONGODB_URI.')
+      else console.error(label, 'failed')
       process.exitCode = 1
     }
   }
@@ -44,7 +49,11 @@ if (process.argv.includes('--online')) {
   if (!issues.includes('MONGODB_URI'))
     await verify('MongoDB transactions', async () => {
       try {
-        await mongoose.connect(env.MONGODB_URI, { serverSelectionTimeoutMS: 8000, autoIndex: false })
+        await mongoose.connect(env.MONGODB_URI, {
+          serverSelectionTimeoutMS: 8000,
+          autoIndex: false,
+          autoCreate: false,
+        })
         const hello = await mongoose.connection.db.command({ hello: 1 })
         if (!hello.setName && hello.msg !== 'isdbgrid') throw Error()
       } finally {

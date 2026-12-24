@@ -12,6 +12,7 @@
     "start:full": "tsx src/runtime.ts --built",
     "test": "vitest run --no-file-parallelism",
     "check:env": "node scripts/check-env.mjs",
+    "test:cluster": "node tests/cluster.mjs --latency",
     "test:deployment": "node scripts/test-deployment.mjs"
   },
   "dependencies": {

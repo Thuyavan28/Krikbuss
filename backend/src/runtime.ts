@@ -2,15 +2,26 @@ import { createServer } from 'node:http'
 import { resolve } from 'node:path'
 import { existsSync } from 'node:fs'
 import express from 'express'
-import { connect, disconnect, env, log, prod } from './db.ts'
-import { hub } from './hub.ts'
-import { api, origins, port } from './routes.ts'
-import { jobs } from './jobs.ts'
-import { init, tick } from './match.ts'
-import { seed } from './auth.ts'
-await connect()
-await init()
-await seed()
+import { connect, disconnect, env, log, prod } from './config/db.ts'
+import { hub } from './websocket/hub.ts'
+import { origins } from './config/cors.ts'
+import { port } from './config/env.ts'
+import { api } from './routes/api.ts'
+import { jobs } from './jobs/commentary.ts'
+import { init, tick } from './services/cricket/match.ts'
+import { seed } from './controllers/account.ts'
+try {
+  await connect()
+  await init()
+  await seed()
+} catch (error) {
+  log.error(
+    { kind: error instanceof Error ? error.name : 'StartupError' },
+    'Database initialization failed. Check MongoDB access and configuration.',
+  )
+  await disconnect().catch(() => {})
+  process.exit(1)
+}
 const gateway = env.GATEWAY_ONLY === 'true'
 const server = createServer()
 const rooms = await hub(server, origins)

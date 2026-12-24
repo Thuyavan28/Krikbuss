@@ -1,4 +1,5 @@
-import { teams, type Match, type Stat } from './model.ts'
+import { teams, type Match, type Stat, type Lineup } from './model.ts'
+export type { Lineup } from './model.ts'
 const roles = [
   'Opening batter',
   'Opening batter',
@@ -48,7 +49,6 @@ export const rosters = teams.map((team, t) =>
   }),
 )
 export const profiles = Object.fromEntries(rosters.flat().map((p) => [p.name, p]))
-export type Lineup = { xi: string[]; captain: string; vice: string; keeper: string }
 export function validate(lineups: Lineup[], clubs: number[] = [0, 1]) {
   if (lineups.length !== 2) throw Error('Two teams required')
   lineups.forEach(({ xi, captain, vice, keeper }, t) => {

@@ -12,7 +12,7 @@ const result = await build({
   define: { 'process.env.KRIKBUZZ_HTTP_ONLY': '"true"' },
   metafile: true,
 })
-const forbidden = ['src/runtime.ts', 'src/hub.ts', 'src/jobs.ts']
+const forbidden = ['src/runtime.ts', 'src/websocket/hub.ts', 'src/jobs/commentary.ts']
 if (forbidden.some((file) => file in result.metafile.inputs)) {
   throw new Error('Persistent workers must stay out of the HTTP bundle.')
 }

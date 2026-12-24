@@ -1,8 +1,8 @@
 import mongoose from 'mongoose'
-import { connect, Game, redis } from './db.ts'
-import { channel } from './events.ts'
-import { init } from './match.ts'
-import { api } from './routes.ts'
+import { connect, Game, redis } from './config/db.ts'
+import { channel } from './constants/events.ts'
+import { init } from './services/cricket/match.ts'
+import { api } from './routes/api.ts'
 
 // Concurrent cold requests share a single database bootstrap. A rejected attempt
 // is discarded so a subsequent request can recover after a network outage.

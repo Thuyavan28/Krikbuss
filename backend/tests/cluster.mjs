@@ -1,4 +1,4 @@
-import '../src/env.ts'
+import '../src/config/env.ts'
 import { spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { once } from 'node:events'
@@ -67,7 +67,7 @@ async function start(port, gateway, ms, provider = false) {
     VITEST: '1',
     MONGODB_URI: mongo.getUri('cluster'),
     REDIS_URL: 'redis://127.0.0.1:' + cache,
-    FRONTEND_URL: base(port),
+    CORS_ALLOWED_ORIGINS: base(port),
     PORT: String(port),
     SIMULATION_INTERVAL_MS: String(ms),
     ADMIN_EMAIL: '',
@@ -78,8 +78,7 @@ async function start(port, gateway, ms, provider = false) {
       ? process.env.GEMINI_MODERATION_MODEL || process.env.GEMINI_MODEL || ''
       : '',
     GOOGLE_CLIENT_ID: '',
-    VITE_GOOGLE_CLIENT_ID: '',
-  })
+    })
   await until(
     () =>
       fetch(base(port) + '/api/health')
@@ -391,12 +390,17 @@ try {
     await page.screenshot({ path: '../qa/evidence/highlights.png', fullPage: true })
     check(true, 'both summaries rendered from archive')
     await page.goto(base(b))
-    await page.locator('.summaryLink').waitFor({ timeout: 8000 })
+    const previous = page.getByRole('region', { name: 'Last match highlights' })
+    await previous.locator('a[href="/archive/1/highlights"]').waitFor({ timeout: 12000 })
+    const scores = await previous.locator('.previousResult').innerText()
+    check([s1, s2].every((s) => scores.includes(s.runs + '/' + s.wickets)), 'home shows both archived scores')
     await page.screenshot({ path: '../qa/evidence/history.png', fullPage: true })
+    await page.goto(base(b) + '/matches/completed')
+    const resultRow = page.locator('a[href="/archive/1"]')
+    await resultRow.getByText(final.result, { exact: true }).waitFor({ timeout: 12000 })
     check(
-      (await get(b, '/fixtures')).length === 3 &&
-        (await page.getByText(final.result, { exact: false }).count()) > 0,
-      'upcoming fixtures and latest result on home',
+      (await get(b, '/fixtures')).length === 3 && await resultRow.isVisible(),
+      'upcoming fixtures and latest result in Completed',
     )
   }
   if (issues.length) process.exitCode = 1

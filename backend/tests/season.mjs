@@ -7,7 +7,7 @@ import { once } from 'node:events'
 import { mkdirSync } from 'node:fs'
 import { setTimeout as delay } from 'node:timers/promises'
 import assert from 'node:assert/strict'
-import { advance, initial } from '../src/engine.ts'
+import { advance, initial } from '../src/simulator/engine.ts'
 import { sidesOf, pairing } from '../../shared/model.ts'
 const mongo = await MongoMemoryReplSet.create({ binary: { version: '8.2.6' }, replSet: { count: 1 } })
 const port = 4197,
@@ -18,18 +18,17 @@ Object.assign(process.env, {
   REDIS_URL: '',
   VITEST: '1',
   PORT: String(port),
-  FRONTEND_URL: origin,
+  CORS_ALLOWED_ORIGINS: origin,
   GEMINI_API_KEY: '',
   GEMINI_API_KEY_FALLBACK: '',
   GEMINI_MODEL: '',
   GEMINI_MODERATION_MODEL: '',
   GOOGLE_CLIENT_ID: '',
-  VITE_GOOGLE_CLIENT_ID: '',
   GATEWAY_ONLY: 'false',
   ADMIN_EMAIL: '',
   SIMULATION_INTERVAL_MS: '2500',
 })
-const { connect, disconnect, Game, Delivery } = await import('../src/db.ts')
+const { connect, disconnect, Game, Delivery } = await import('../src/config/db.ts')
 let server, browser
 try {
   await connect()

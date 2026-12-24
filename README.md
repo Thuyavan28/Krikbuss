@@ -14,61 +14,48 @@
 
 ## Quick start
 
-Use **Node.js 24**, npm and a browser. The frontend and backend have independent package manifests and lockfiles. Run the following commands from the repository root. Each `--prefix` selects the folder that owns the command. Local development can start without a cloud database, an AI key or a Firebase account.
+Use Node.js 24 and npm from the repository root. The frontend and backend have independent package manifests, lockfiles and installations. Both import the sibling [shared](shared/) folder.
 
 ```sh
-git clone https://github.com/Thuyavan28/Krikbuss.git
-cd Krikbuss
-node --version
-npm --prefix frontend ci
-npm --prefix backend ci
-npm --prefix backend run dev:full
+npm --prefix backend ci --include=dev --include=optional
+npm --prefix frontend ci --include=dev --include=optional
 ```
 
-Open [Home](http://localhost:4180/) or go straight to the [live scoreboard](http://localhost:4180/live). In Windows PowerShell, use `npm.cmd` if script execution is restricted.
+Copy the two `.env.example` files to `.env` inside their respective folders if you need to set private or public values. Preserve any existing files. Development uses local defaults when files are absent. The first run with no MongoDB URI downloads a MongoDB binary and starts a persistent development replica set on port 27187. Provide a dedicated Redis instance for multiple servers. Use Atlas, Redis and signing credentials in production.
 
-1. **First boot.** With `MONGODB_URI` unset, the server starts a single-node MongoDB replica set on port `27187`. It may download MongoDB 8.2.6. Allow network access and free disk space for the first run.
-2. **Confirm the server.** Open [the health endpoint](http://localhost:4180/api/health) and look for `{"status":"ok"}`. Then open [the snapshot](http://localhost:4180/api/matches/demo/snapshot) twice, a few seconds apart. A rising `match.seq` shows that scoring is running.
-3. **Try a prediction.** Create a fan account with email and password. Open **Predict**, choose an available run range and wait for the over to finish. Check the points in **Leaderboard**.
-4. **Stop locally.** Press `Ctrl+C` in the server terminal. The simulator advances even when nobody is watching. Development state and generated signing keys persist under `.local/`.
+### Run separately
 
-### Run the frontend and backend separately
+| Terminal | Command | Verify |
+| --- | --- | --- |
+| Backend | `npm --prefix backend run dev` | [Health](http://localhost:5000/api/health), [readiness](http://localhost:5000/api/ready) and [matches](http://localhost:5000/api/matches) |
+| Frontend | `npm --prefix frontend run dev` | [Website](http://localhost:5173) |
 
-After installing both packages, use one terminal per folder. Stop the combined `dev:full` process first. Both modes use the same API port and data directory.
+The website reads `VITE_API_URL=http://localhost:5000` in development. Vite proxies the HTTP API and the browser connects to the corresponding WebSocket feed. If the backend port changes, update the frontend variable and restart Vite.
 
-| Terminal | Working directory | Command | Address |
-| --- | --- | --- | --- |
-| Backend | `backend/` | `npm run dev` | [API health](http://localhost:4180/api/health) |
-| Frontend | `frontend/` | `npm run dev` | [Vite UI](http://localhost:5173/) |
+### Run together
 
-Vite proxies `/api` and `/ws` to the backend on port 4180. For a different backend port, set `DEV_API_ORIGIN` in the frontend terminal before starting Vite. When configuring an explicit backend allowlist, include the exact browser origin in `FRONTEND_URL`.
-
-### Test the built app
-
-Stop the development process before reusing port `4180`. The built app includes the service worker for offline use.
+Run `npm --prefix backend run dev:full` instead of the two processes. Open [Home](http://localhost:5000) or the [intro preview](http://localhost:5000/?intro=1). For a local production bundle with Express serving the website, use the following commands.
 
 ```sh
 npm --prefix backend run build
-npm --prefix frontend run build
+npm --prefix frontend run build:combined
 npm --prefix backend run start:full
 ```
 
-The backend build checks the server types. The frontend build creates `frontend/dist/`. The backend’s `start:full` command serves that build through Express. Backend TypeScript runs with `tsx`. Production mode enables additional configuration checks.
-
-To replay the skippable cricket introduction, open [the intro preview](http://localhost:4180/?intro=1). The app respects the device’s reduced-motion setting.
+The combined bundle explicitly uses the current origin. A separately deployed frontend requires the public HTTPS backend origin at build time. See the [deployment guide](DEPLOYMENT_GUIDE.md).
 
 ## Match centre
 
 | Where to go | What to try |
 | --- | --- |
-| [Home](http://localhost:4180/) | Open the current match, compare live and previous highlights, and inspect a player’s contribution. |
-| [Matches](http://localhost:4180/matches) | Switch between Live, Upcoming and Completed. A live card shows both teams, scores and the toss or chase equation. |
-| [Upcoming](http://localhost:4180/matches/upcoming) | Check the next three fixtures, set a reminder and review both squads. Score data becomes available after play starts. |
-| [Completed](http://localhost:4180/matches/completed) | Open a result for the award, scorecard, squads, over breakdown and highlights. |
-| [Live](http://localhost:4180/live) | Follow the striker, bowler, partnership, last deliveries, target and required rate. |
-| [Analytics](http://localhost:4180/analytics) | Inspect recorded shot directions and pitch locations. Select a player for individual figures and history. |
-| [Predict](http://localhost:4180/predictions) and [Leaderboard](http://localhost:4180/leaderboard) | Submit a pick before the first attempt of the next over and track points, accuracy and streaks. |
-| [Fan Zone](http://localhost:4180/fans) | Read the conversation. A signed-in fan can post after moderation approves the message. |
+| [Home](http://localhost:5000/) | Open the current match, compare live and previous highlights, and inspect a player’s contribution. |
+| [Matches](http://localhost:5000/matches) | Switch between Live, Upcoming and Completed. A live card shows both teams, scores and the toss or chase equation. |
+| [Upcoming](http://localhost:5000/matches/upcoming) | Check the next three fixtures, set a reminder and review both squads. Score data becomes available after play starts. |
+| [Completed](http://localhost:5000/matches/completed) | Open a result for the award, scorecard, squads, over breakdown and highlights. |
+| [Live](http://localhost:5000/live) | Follow the striker, bowler, partnership, last deliveries, target and required rate. |
+| [Analytics](http://localhost:5000/analytics) | Inspect recorded shot directions and pitch locations. Select a player for individual figures and history. |
+| [Predict](http://localhost:5000/predictions) and [Leaderboard](http://localhost:5000/leaderboard) | Submit a pick before the first attempt of the next over and track points, accuracy and streaks. |
+| [Fan Zone](http://localhost:5000/fans) | Read the conversation. A signed-in fan can post after moderation approves the message. |
 
 The mobile tab bar keeps Home, Matches, Predict, Fan Zone and Profile within reach. The match centre has its own top tabs. Player details, Match AI, alerts and profile settings open in a bottom sheet on phones. The back action returns to the previous screen. On desktop, the header carries the account control.
 
@@ -209,142 +196,39 @@ erDiagram
 
 ## Source map
 
-Use this map to find the first file to open for a change. Paths are relative to the full application source root.
-
-```text
-Krikbuss/
-├── backend/
-│   ├── package.json       API, storage, WebSocket and worker dependencies
-│   ├── package-lock.json  Locked backend dependencies
-│   ├── api/index.mjs      Vercel HTTP function entry point
-│   ├── vercel.json        Function build and HTTP routing
-│   ├── scripts/           Bundle, configuration and deployment checks
-│   ├── tests/             API, scoring, season and load checks
-│   ├── vitest.config.ts   Backend test configuration
-│   ├── .env.example       Server configuration template
-│   ├── tsconfig.json      Backend type checks
-│   └── src/
-│       ├── env.ts         Backend environment loader
-│       ├── runtime.ts     Persistent server, producer timer and shutdown
-│       ├── http.ts        Express handler for Vercel
-│       ├── routes.ts      REST routes, validation and allowed origins
-│       ├── auth.ts        Accounts, sessions, Google identity and photos
-│       ├── db.ts          Mongoose collections, indexes and local replica set
-│       ├── engine.ts      Ball outcomes, strike rotation and innings rules
-│       ├── match.ts       Fixture queue, transactions and pick settlement
-│       ├── tracking.ts    Shot and pitch coordinates
-│       ├── hub.ts         WebSocket replay, buffering and heartbeats
-│       ├── jobs.ts        Outbox, background work and Web Push
-│       ├── ai.ts          Match answers, moderation and commentary
-│       └── gemini.ts      Model selection, key fallback and cooldowns
-├── frontend/
-│   ├── package.json       UI dependencies and developer commands
-│   ├── package-lock.json  Locked frontend dependencies
-│   ├── tests/             Browser and accessibility checks
-│   ├── playwright.config.ts  Browser runner and test API startup
-│   ├── .env.example       Browser configuration template
-│   ├── tsconfig.json      Frontend type checks
-│   ├── vite.config.ts     UI build, development proxy and offline assets
-│   ├── vercel.ts          API proxy and browser route fallback
-│   ├── dev.ts             Embedded Vite server for combined development
-│   ├── public/            Static assets and browser resources
-│   └── src/
-│       ├── main.tsx       App shell, routes, header and bottom tabs
-│       ├── live.ts        Client state, saved snapshots and socket recovery
-│       ├── home.tsx       Home, featured match and highlights
-│       ├── matches.tsx    Live, Upcoming, Completed and fixture screens
-│       ├── match.tsx      Scoreboard, commentary and scorecard
-│       ├── results.tsx    Completed match details
-│       ├── players.tsx    Playing XI, role icons and player profiles
-│       ├── charts.tsx     Match charts
-│       ├── maps.tsx       Shot map and pitch map
-│       ├── social.tsx     Fan interactions and prediction UI
-│       ├── account.tsx    Registration, photos and account preferences
-│       ├── sheets.tsx     Contextual dialogs and bottom sheets
-│       └── intro.tsx      Cricket splash screen
-├── shared/
-│   ├── model.ts           Match types, pairings and scoring helpers
-│   ├── roster.ts          Squads, badges and award calculations
-│   └── alerts.ts          Start, wicket and result notifications
-├── docs/                  Animated over for the project guide
-├── Dockerfile             Multi-stage production image
-└── docker-compose.yml     Redis, producer and optional gateway
-```
+| Area | Responsibility |
+| --- | --- |
+| [React entry](frontend/src/main.tsx), [App](frontend/src/App.tsx), [routes](frontend/src/routes/) | Providers, navigation and lazy routes |
+| [Components](frontend/src/components/), [pages](frontend/src/pages/), [styles](frontend/src/styles/) | Shared controls, cricket visuals, motion, charts, layouts and responsive styles |
+| [Features](frontend/src/features/) | Google login, account, match directory, squads, predictions, standings, chat, analytics, assistant and alerts |
+| [Browser services](frontend/src/services/), [configuration](frontend/src/config/), [store](frontend/src/stores/) | HTTP, JWT session recovery, connection URLs, WebSocket replay and IndexedDB |
+| [Public assets](frontend/public/) | Service worker, manifest, images, icons, logos and player portraits |
+| [Persistent entry](backend/src/runtime.ts), [HTTP function](backend/src/http.ts) | The persistent server owns the producer and hub. The function serves HTTP only. |
+| [Backend configuration](backend/src/config/), [validators](backend/src/validators/) | Environment, Atlas and Redis connections, CORS, identity, Gemini and request validation |
+| [Routes](backend/src/routes/), [controllers](backend/src/controllers/), [middleware](backend/src/middleware/) | Express routing, accounts, rate limits and access control |
+| [Models](backend/src/models/), [repositories](backend/src/repositories/) | Mongoose schemas, unique indexes, roster upserts and match queries |
+| [Simulator](backend/src/simulator/), [services](backend/src/services/) | Cricket engine, tracking, state transactions, picks, scoring, chat, Gemini and notifications |
+| [WebSockets](backend/src/websocket/), [jobs](backend/src/jobs/) | Replay, fan-out, outbox publishing and BullMQ |
+| [Shared](shared/) | Match contracts, roster and alert generation |
+| [Cross-package tests](tests/) | Development workflow, origins, import graph, credential boundaries and load harness |
 
 ## Configuration
 
-For a fresh checkout, copy each example within its own folder if you need to customize the defaults. Preserve existing files.
+The [backend example](backend/.env.example) lists all server options. The backend starts independently of the website. The runtime reads injected values first, then development-only `backend/.env.local` overrides, then `backend/.env`. Empty MongoDB and signing overrides intentionally select local development data and keys. Production validation runs before serving traffic. Use `npm --prefix backend run check:env -- --online` to check the deployment file and external provider connectivity without exposing values.
 
-| Local file | Template | Contents |
-| --- | --- | --- |
-| `frontend/.env` | [Frontend example](frontend/.env.example) | Public browser settings such as `VITE_BACKEND_ORIGIN`. Everything prefixed with `VITE_` can be visible to visitors. |
-| `backend/.env` | [Backend example](backend/.env.example) | Database, Redis, authentication, Gemini, VAPID and server settings. Docker Compose reads this file. |
+The [frontend example](frontend/.env.example) contains public settings only. Use one `VITE_API_URL` for the normal persistent service. `VITE_REALTIME_ORIGIN` is reserved for an optional split deployment. Use a Google Web client ID on the backend and register the exact browser origin in Google Cloud. The frontend may also receive the matching public `VITE_GOOGLE_CLIENT_ID`.
 
-Restart the affected process after changing a setting. Keep both private files and `.local/` out of version control. If upgrading from the old layout, move the root server settings into `backend/.env` and put only public browser settings in `frontend/.env`.
-
-<details>
-<summary><strong>Runtime and storage</strong></summary>
-
-| Variable | Purpose |
-| --- | --- |
-| `PORT` | HTTP and WebSocket listener. Defaults to `4180`. |
-| `FRONTEND_URL` | Allowed browser origin. Include scheme and port. Development defaults to localhost and the loopback IP on the configured port. |
-| `MONGODB_URI` | Database URL with a database name. Use a replica set for transactions. Leave unset for the development helper. |
-| `REDIS_URL` | Enables cross-process events, shared limits and BullMQ. An empty value selects single-process local mode. |
-| `SIMULATION_INTERVAL_MS` | Time between attempts. Default `2500` ms, bounded between `500` and `3000` ms. |
-| `GATEWAY_ONLY` | Set `true` on extra gateways. The producer uses `false`. |
-| `JWT_SECRET` and `JWT_EXPIRES_IN` | Signing secret of at least 32 characters and token lifetime. Default lifetime is `12h`. Use a long random secret in production. |
-| `ADMIN_EMAIL` and `ADMIN_PASSWORD` | Optional bootstrap credentials for a new administrator. Existing fans retain their roles. Remove bootstrap credentials after provisioning. |
-
-For a local Redis instance with Docker, run the following and set `REDIS_URL=redis://127.0.0.1:16381` in your private environment file.
-
-```sh
-docker run -d --name krikbuzz-redis -p 127.0.0.1:16381:6379 redis:7-alpine redis-server --appendonly yes --maxmemory-policy noeviction
-```
-
-</details>
-
-<details>
-<summary><strong>Google sign-in and profile photos</strong></summary>
-
-Set `GOOGLE_CLIENT_ID` to a Google web client ID on the server. Add the exact local origin `http://localhost:4180` to the OAuth client’s authorized JavaScript origins. Use that same address in the browser. Configure `GOOGLE_ALLOWED_ORIGINS` for additional registered origins. The server also recognizes `VITE_GOOGLE_CLIENT_ID` as a fallback.
-
-Email and password sign-in are available independently. The browser holds the bearer token in memory and uses a scoped HttpOnly cookie to restore a session. A photo upload accepts raw JPEG, PNG or WebP up to 5 MB. The Profile tab shows the signed-in fan’s image or email initial on mobile.
-
-</details>
-
-<details>
-<summary><strong>Match AI and Fan Zone moderation</strong></summary>
-
-Set `GEMINI_MODEL` and `GEMINI_API_KEY` on the server. Add `GEMINI_API_KEY_FALLBACK` for a second credential. Optionally use `GEMINI_MODERATION_MODEL` to separate Fan Zone classification from match requests. Keys on one provider project can share quota.
-
-- Match AI answers questions about the recorded match. Try **Current score?** or a player’s name and runs. The scoring engine owns match outcomes.
-- Commentary and summaries can fall back to recorded match facts when generation is unavailable.
-- Chat allows up to 280 characters and five posting attempts per ten seconds. A rejection returns `422`. If a moderation decision is unavailable, `503` pauses publication and the draft remains editable. Recovery never sends the draft automatically.
-- A continuously running simulator can produce substantial background traffic. Check usage limits before enabling provider calls. At the default interval there are about 34,560 delivery opportunities per day.
-
-</details>
-
-<details>
-<summary><strong>Notifications without Firebase</strong></summary>
-
-The bell collects toss updates, links to the playing XI, wickets and results. Upcoming matches have a local reminder toggle. For background delivery, use the built app on localhost or HTTPS, enable notifications in the app and grant browser permission.
-
-The server signs standard Web Push messages using `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT`. Run `npm --prefix backend run keys` once to generate a deployment pair and keep the private key secret. Reuse the same pair across replicas and restarts. Local development generates keys under `.local/`.
-
-No Firebase project or SDK is required. The browser selects the underlying push service. Device policies, expired subscriptions and connectivity affect delivery. Verify the full path with an enrolled device and the match tab closed.
-
-</details>
+The browser keeps its bearer token in memory and uses an HttpOnly cookie for session restoration. Vite and Vercel proxy same-origin API requests. The native socket is a public read-only feed with no account privileges. See [browser access](DEPLOYMENT_GUIDE.md#browser-access) for optional restrictions.
 
 ## API
 
 All examples below assume a running local server. Public reads work without signing in. Authenticated requests use an `Authorization: Bearer <token>` header. Send JSON except for binary photo uploads.
 
 ```sh
-curl http://localhost:4180/api/health
-curl http://localhost:4180/api/matches/demo/snapshot
-curl http://localhost:4180/api/matches/demo/fixtures
-curl http://localhost:4180/api/matches/demo/archive
+curl http://localhost:5000/api/health
+curl http://localhost:5000/api/matches/demo/snapshot
+curl http://localhost:5000/api/matches/demo/fixtures
+curl http://localhost:5000/api/matches/demo/archive
 ```
 
 ### Match endpoints
@@ -396,7 +280,7 @@ A sample prediction for the illustrated over follows. Read the current cycle, in
 
 ### WebSocket contract
 
-Connect to `ws://localhost:4180/ws?matchId=demo&since=120` with the last sequence you have applied. Use `wss://` behind HTTPS. The socket is read-only. Submit chat and predictions over HTTP.
+Connect to `ws://localhost:5000/ws?matchId=demo&since=120` with the last sequence you have applied. Use `wss://` behind HTTPS. The socket is read-only. Submit chat and predictions over HTTP.
 
 | Frame | Client action |
 | --- | --- |
@@ -408,78 +292,26 @@ Connect to `ws://localhost:4180/ws?matchId=demo&since=120` with the last sequenc
 
 ## Testing
 
-Use a complete dependency installation. Browser tests serve the built app on `4181` using a disposable database. Install Google Chrome for tests that select its channel, alongside Playwright’s browsers.
+Run from the repository root. Use the local Redis server executable or Memurai on Windows. Set `QA_REDIS_BINARY` if the executable is outside PATH. The browser tests use Chrome and Playwright browsers. Install the latter by running `npx playwright install` inside `frontend/`.
 
 ```sh
+npm --prefix backend run build
 npm --prefix backend test
-npm --prefix frontend run build
-cd frontend
-npx playwright install
-npm run e2e
-cd ..
+npm --prefix backend run test:deployment -- --backend-only
+npm --prefix frontend run e2e
+node --test tests/integration/origins.test.mjs tests/security/repository.test.mjs
+node tests/e2e/development.mjs
+npm --prefix backend run test:cluster
 ```
 
-Run the following additional checks from the `backend/` directory.
+The browser suite builds a combined bundle and starts an isolated server on port 4181. Stop manual development servers before running the separate development smoke test on ports 5000, 5173 and 16397. For the complete two-node restart, scoring and match rollover test, run `node tests/cluster.mjs` inside `backend/`. Use `node --import tsx tests/season.mjs` there for the fixture transition and archived match browser test. Both expect a combined frontend build. The optional [k6 harness](tests/performance/load.js) accepts `BASE_URL`.
 
-| Check | Command | What to inspect |
-| --- | --- | --- |
-| One full match transition | `node --import tsx tests/season.mjs` | Result, next fixture, toss, squad and archive |
-| Two-process replay | `node tests/cluster.mjs` | Ordered delivery across producer and gateway |
-| 50 concurrent WebSockets | `node tests/cluster.mjs --latency` | Median, p95, p99, maximum and replay after reconnect |
-| External load run | `k6 run tests/load.js` | Sequence gaps and delivery time against a running local server |
-
-The cluster test starts its own Redis-compatible process. It looks for `redis-server` or, on Windows, `memurai`. Set `QA_REDIS_BINARY` to override the executable. Keep ports `4192`, `4193` and `16391` free. The k6 script defaults to `http://127.0.0.1:4180` and accepts `BASE_URL`. Run load tests only against an environment you control.
-
-For a quick manual check, open two browser windows. Disconnect one after a ball, allow several deliveries in the other, and reconnect. Both should converge on the same score and sequence. Check that the archived score stays fixed when the next match starts.
+See [requirements](PROBLEM_STATEMENT.md), [coverage](PROBLEM_STATEMENT_AUDIT.md) and [verification results](QA_REPORT.md).
 
 ## Deployment
 
-### Vercel API and frontend
+1. Deploy the persistent Node 24 service from the repository root. Build with `npm --prefix backend ci --include=dev --include=optional && npm --prefix backend run build` and start with `npm --prefix backend start`.
+2. Verify `/api/health`, `/api/ready`, `/api/matches` and an increasing sequence before deploying the website.
+3. On Vercel select root `frontend`, framework Vite, Node 24, install `npm ci --include=dev --include=optional`, build `npm run build` and output `dist`. Set `VITE_API_URL` to the deployed backend HTTPS origin and allow access to sibling shared files.
 
-Follow the [Vercel deployment guide](backend/DEPLOYMENT.md) for both projects, secrets, origin settings and acceptance tests. Select **Other** with root `backend` for the API and **Vite** with root `frontend` for the web client. Enable access to `shared/` for both. Keep one persistent match server for WebSockets, scoring, BullMQ and notifications.
-
-The web client proxies `/api` to `VITE_BACKEND_ORIGIN` and connects to `/ws` at `VITE_REALTIME_ORIGIN`. The following alternative uses a single persistent backend for both and leaves `VITE_REALTIME_ORIGIN` empty.
-
-### Vercel frontend with a persistent match server
-
-Select **`frontend` as the Vercel root directory**. Leave [access to files outside that directory](https://vercel.com/docs/builds/configure-a-build) enabled for the shared match types in `shared/`. Use the repository root for the Docker build. Keep the scoring timer, background worker and WebSocket hub on a running server even when no fans are connected.
-
-1. **Prepare storage.** Create a MongoDB Atlas database user for this app. Allow the backend's outbound IP ranges in Atlas. Include a database name in the connection string. Create a Redis-compatible instance in the backend region with the `noeviction` policy for background jobs.
-2. **Run the backend.** On [Render](https://render.com/docs/web-services), create a Web Service from this repository, branch `main`, with the Docker runtime and root `Dockerfile`. Use an always-on instance for uninterrupted scores. Select a health check path of `/api/health`. Let the platform assign `PORT`.
-3. **Configure backend secrets.** Set `MONGODB_URI`, `REDIS_URL`, `JWT_SECRET`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `GEMINI_MODEL` and `GEMINI_API_KEY` in the backend service. Generate a fresh random JWT secret of at least 32 characters. Generate the VAPID pair with `npm --prefix backend run keys`. Set `GATEWAY_ONLY=false` on one producer. Set `FRONTEND_URL` to the planned frontend HTTPS origin and confirm it in step 5.
-4. **Import on [Vercel](https://vercel.com/new).** Select this GitHub repository, branch `main`, root `frontend`, framework Vite and Node.js 24. Set `VITE_BACKEND_ORIGIN` to the actual backend URL, such as `https://your-service.onrender.com`. Use the origin only, with no path or credentials. Configure it before the first build. The [Vercel configuration](frontend/vercel.ts) runs `npm ci` in `frontend/`, runs `npm run build` and serves `dist` relative to `frontend/`. Redeploy after changing the variable.
-5. **Match the origins.** Copy the assigned Vercel production origin into `FRONTEND_URL` on the backend, without a trailing slash. Restart the backend. For Google login, set `GOOGLE_CLIENT_ID` there and register the same frontend origin in the Google OAuth client. Use the stable production domain for testing.
-6. **Verify.** Visit `/api/health` on the Vercel domain and expect JSON. Reload `/matches/upcoming` directly. On `/live`, confirm the browser connects to `wss://your-service.onrender.com/ws` and that the score advances. Sign in and reload to verify session restoration.
-
-HTTP calls stay under the frontend’s `/api` path through a [Vercel rewrite](https://vercel.com/docs/routing/rewrites). The browser connects directly to the backend for [WebSockets](https://render.com/docs/websocket). Leave `VITE_BACKEND_ORIGIN` empty for the usual local or single-server deployment. Anything prefixed with `VITE_` is public.
-
-### Single-server Docker deployment
-
-The Dockerfile builds the frontend and runs the API, WebSocket hub and static files in one Node 24 container. Compose supplies Redis. Provide a transaction-capable MongoDB deployment separately.
-
-1. Configure `MONGODB_URI`, `FRONTEND_URL`, `JWT_SECRET`, the three VAPID values, `GEMINI_MODEL` and at least one Gemini credential. Production also requires `REDIS_URL`, which Compose sets internally.
-2. Start the producer and Redis. Put a TLS reverse proxy in front of the loopback binding and forward WebSocket upgrades on `/ws`.
-3. Check `/api/health`, then confirm that `match.seq` advances. Verify sign-in, a settled prediction, moderation and a device notification.
-4. For more connections, enable the scale profile. Keep **one producer** and set `GATEWAY_ONLY=true` on additional gateways. Share the database, Redis, signing keys and allowed origin.
-
-```sh
-docker compose up --build -d
-docker compose ps
-```
-
-The optional command `docker compose --profile scale up --build -d` adds a gateway on host port `4181`. Stop the Playwright server before using that port.
-
-## Troubleshooting
-
-| Symptom | Check |
-| --- | --- |
-| npm reports a missing `package.json` | Run npm inside `frontend/` or `backend/`, or use `npm --prefix frontend` or `npm --prefix backend` from the root. |
-| MongoDB startup fails | Check free space on the project and temporary drives, the initial binary download and port `27187`. External MongoDB must support transactions. |
-| The health check works but the score is frozen | Check the producer logs and `GATEWAY_ONLY`. A gateway can serve requests without scoring. |
-| Google reports an origin mismatch | Compare the exact browser scheme, host and port against the OAuth client and server allowlist. |
-| A pick returns `409` | Refresh the snapshot and select the next open over. The old over may have started or already has a pick. |
-| Fan Zone returns `503` | Check model configuration, provider quota and cooldown. Use **Check again** before resubmitting the draft. |
-| A saved score persists after reconnecting | Check the `/ws` upgrade, origin allowlist and the producer’s latest sequence. |
-| Background alerts are missing | Confirm the subscription, permission, installed service worker, device settings and stable VAPID keys. |
-
-[Back to quick start](#quick-start) · [System design](#system-design) · [Source map](#source-map)
+Follow [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) for environment settings, Atlas access, Google login, Docker, the optional HTTP function and acceptance checks.

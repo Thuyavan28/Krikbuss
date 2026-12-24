@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest'
-import { advance, initial } from '../src/engine.ts'
+import { advance, initial } from '../src/simulator/engine.ts'
 import { current, rate, upcoming } from '../../shared/model.ts'
 test('extras, free hit, strike, runs', () => {
   let m = initial()

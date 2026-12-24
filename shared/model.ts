@@ -167,12 +167,13 @@ export type Innings = {
 }
 export type Fixture = { clubs?: Pair; cycleId: number; first: number; venue: string; format: 'T20' }
 export type Theme = 'light' | 'dark' | 'system'
+export type Lineup = { xi: string[]; captain: string; vice: string; keeper: string }
 export type Match = {
   clubs?: Pair
   startedAt?: number
   venue?: string
   toss?: number
-  lineups?: import('./roster.ts').Lineup[]
+  lineups?: Lineup[]
   id: 'demo'
   cycleId: number
   seq: number

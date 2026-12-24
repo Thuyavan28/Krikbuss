@@ -16,6 +16,7 @@ import { transform } from 'esbuild'
 import { createRequire } from 'node:module'
 
 const artifact = process.argv.includes('--artifact')
+const backendOnly = process.argv.includes('--backend-only')
 const base = artifact ? '.vercel/output/functions/api/index.func' : '.'
 const json = (file) => JSON.parse(readFileSync(file, 'utf8'))
 const rules = artifact ? json('.vercel/output/config.json').routes : null
@@ -66,7 +67,7 @@ try {
     VERCEL: '1',
     MONGODB_URI: mongo.getUri('functiontest'),
     REDIS_URL: 'redis://127.0.0.1:' + port,
-    FRONTEND_URL: origin,
+    CORS_ALLOWED_ORIGINS: origin,
     JWT_SECRET: randomBytes(48).toString('hex'),
     VAPID_PUBLIC_KEY: keys.publicKey,
     VAPID_PRIVATE_KEY: keys.privateKey,
@@ -79,22 +80,30 @@ try {
     ADMIN_EMAIL: '',
     ADMIN_PASSWORD: '',
   })
+  if (backendOnly) {
+    delete process.env.CORS_ALLOWED_ORIGINS
+    delete process.env.GOOGLE_ALLOWED_ORIGINS
+  }
   const { default: app } = await import(pathToFileURL(resolve(base, 'api/index.mjs')).href)
   const client = request(app)
   const match = '/api/matches/demo'
   await client.get('/api/health').expect(200, { status: 'ok' })
   const result = await client.get('/api/auth/google/config').expect(200)
-  assert.deepEqual(result.body.allowedOrigins, [origin])
-  await client
+  assert.deepEqual(result.body.allowedOrigins, backendOnly ? [] : [origin])
+  const preflight = await client
     .options(match + '/chat')
     .set('Origin', origin)
     .set('Access-Control-Request-Method', 'POST')
-    .expect('Access-Control-Allow-Origin', origin)
     .expect(204)
+  assert.equal(preflight.headers['access-control-allow-origin'], backendOnly ? undefined : origin)
+  const local = await client.get('/api/health').set('Origin', 'http://localhost:5000').expect(200)
+  assert.equal(local.headers['access-control-allow-origin'], undefined)
   const snapshots = await Promise.all(
     Array.from({ length: 6 }, () => client.get(match + '/snapshot').expect(200)),
   )
   assert(snapshots.every((s) => s.body.match.seq === 0))
+  const live = await client.get('/api/matches').expect(200)
+  assert.equal(live.body[0].id, 'demo')
   await client.get('/api/ready').expect(200, { status: 'ready' })
   await client.get(match + '/fixtures').expect(200)
   await client.get('/api/nonexistent').expect(404)

@@ -1,12 +1,12 @@
 import { test, expect, vi } from 'vitest'
 import { MongoMemoryReplSet } from 'mongodb-memory-server-core'
-import { connect, disconnect, Outbox, Comment } from '../src/db.ts'
-import { init, tick } from '../src/match.ts'
-import { jobs } from '../src/jobs.ts'
+import { connect, disconnect, Outbox, Comment } from '../src/config/db.ts'
+import { init, tick } from '../src/services/cricket/match.ts'
+import { jobs } from '../src/jobs/commentary.ts'
 
 // Exercise the pre-MongoDB 8 path against the same disposable replica set.
-vi.mock('../src/db.ts', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../src/db.ts')>()),
+vi.mock('../src/config/db.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../src/config/db.ts')>()),
   canBatchCollections: false,
 }))
 

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { advance, initial } from '../src/engine.ts'
+import { advance, initial } from '../src/simulator/engine.ts'
 import { pairing, sidesOf, teams, tossText } from '../../shared/model.ts'
 import { matchAlert } from '../../shared/alerts.ts'
 import { awards, badge, profiles } from '../../shared/roster.ts'

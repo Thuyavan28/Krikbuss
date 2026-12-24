@@ -1,25 +1,18 @@
-// Public HTTP and live service origins are set at build time.
-const value = process.env.VITE_BACKEND_ORIGIN?.trim()
-if (!value) throw new Error('Set VITE_BACKEND_ORIGIN to the public HTTPS origin of the API.')
-const backend = new URL(value)
-if (backend.protocol !== 'https:' || value.replace(/\/$/, '') !== backend.origin) {
-  throw new Error(
-    'Use an HTTPS origin such as https://match.example.com without a path or credentials.',
-  )
-}
-const realtime = process.env.VITE_REALTIME_ORIGIN?.trim()
-const persistentRoutes: { source: string; destination: string }[] = []
-if (realtime) {
-  const host = new URL(realtime)
-  if (host.protocol !== 'https:' || host.origin !== realtime.replace(/\/$/, '')) {
-    throw new Error('VITE_REALTIME_ORIGIN must be a public HTTPS origin without credentials or a path.')
-  }
-  // The producer owns the live metrics and accepts the full 5 MiB photo limit.
-  for (const source of ['/api/matches/demo/admin', '/api/me/photo']) {
-    persistentRoutes.push({ source, destination: host.origin + source })
-  }
-}
+import { serviceOrigin } from './src/config/origin.ts'
 
+function publicHost(value?: string) {
+  const host = serviceOrigin(value, false)
+  if (!host.startsWith('https://')) throw Error('Set a public HTTPS service origin on Vercel.')
+  return host
+}
+const backend = publicHost(process.env.VITE_API_URL)
+const realtime = process.env.VITE_REALTIME_ORIGIN?.trim()
+const persistentRoutes = realtime
+  ? ['/api/matches/demo/admin', '/api/me/photo'].map((source) => ({
+      source,
+      destination: publicHost(realtime) + source,
+    }))
+  : []
 export const config = {
   framework: 'vite',
   installCommand: 'npm ci --include=dev --include=optional',
@@ -27,7 +20,7 @@ export const config = {
   outputDirectory: 'dist',
   rewrites: [
     ...persistentRoutes,
-    { source: '/api/:path*', destination: backend.origin + '/api/:path*' },
+    { source: '/api/:path*', destination: backend + '/api/:path*' },
     { source: '/(.*)', destination: '/index.html' },
   ],
 }

@@ -4,7 +4,7 @@ COPY frontend/package*.json ./
 RUN npm ci
 COPY shared /app/shared
 COPY frontend ./
-RUN npm run build
+RUN VITE_API_URL=/ npm run build
 
 FROM node:24-bookworm-slim AS backend
 WORKDIR /app/backend

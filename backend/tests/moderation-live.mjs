@@ -1,12 +1,12 @@
-import '../src/env.ts'
+import '../src/config/env.ts'
 import request from 'supertest'
 import { randomUUID } from 'node:crypto'
 import { MongoMemoryReplSet } from 'mongodb-memory-server-core'
 import assert from 'node:assert/strict'
 const db = await MongoMemoryReplSet.create({ binary: { version: '8.2.6' }, replSet: { count: 1 } })
 Object.assign(process.env, { MONGODB_URI: db.getUri('smoke'), REDIS_URL: '', VITEST: '1' })
-const { connect, disconnect, Chat } = await import('../src/db.ts')
-const { api } = await import('../src/routes.ts')
+const { connect, disconnect, Chat } = await import('../src/config/db.ts')
+const { api } = await import('../src/routes/api.ts')
 const original = globalThis.fetch
 const calls = []
 try {

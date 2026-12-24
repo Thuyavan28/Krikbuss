@@ -263,7 +263,7 @@ test('failed optional picture upload retries without duplicating signup', async 
   )
   await p.goto('/')
   await p.locator('.cover').getByText('Create account').click()
-  await p.locator('[type=file]').setInputFiles('public/192.png')
+  await p.locator('[type=file]').setInputFiles('public/icons/192.png')
   await expect(p.locator('canvas')).toBeVisible()
   await p.getByLabel('Full name').fill('Test Recovery')
   await p.getByLabel('Email address').fill('retry' + Date.now() + '@example.org')

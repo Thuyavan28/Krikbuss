@@ -1,7 +1,7 @@
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import { setTimeout as delay } from 'node:timers/promises'
-const baseURL = 'http://127.0.0.1:4180'
+const baseURL = 'http://127.0.0.1:5000'
 const browser = await chromium.launch({ channel: 'chrome' })
 try {
   const p = await browser.newPage({

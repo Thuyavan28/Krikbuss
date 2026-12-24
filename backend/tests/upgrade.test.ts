@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest'
-import { initial, advance } from '../src/engine.ts'
+import { initial, advance } from '../src/simulator/engine.ts'
 import { defaultXI, validate, profiles, awards } from '../../shared/roster.ts'
 import { readFileSync } from 'node:fs'
 test('team assignments and 22 unique local WebP assets', () => {

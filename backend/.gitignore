@@ -1,0 +1,15 @@
+node_modules/
+.local/
+dist/
+.env
+.env.*
+!.env.example
+.vercel/
+qa/
+coverage/
+*.pem
+*.key
+*.p12
+*.log
+test-results/
+playwright-report/

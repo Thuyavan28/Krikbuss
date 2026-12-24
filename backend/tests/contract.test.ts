@@ -2,11 +2,11 @@ import { beforeAll, afterAll, test, expect, vi } from 'vitest'
 import request from 'supertest'
 import { MongoMemoryReplSet } from 'mongodb-memory-server-core'
 import jwt from 'jsonwebtoken'
-import { api } from '../src/routes.ts'
-import { connect, disconnect, secret, User, env, Subscription } from '../src/db.ts'
-import { init, tick, state } from '../src/match.ts'
-import { wickets } from '../src/jobs.ts'
-import { enrich } from '../src/ai.ts'
+import { api } from '../src/routes/api.ts'
+import { connect, disconnect, secret, User, env, Subscription } from '../src/config/db.ts'
+import { init, tick, state } from '../src/services/cricket/match.ts'
+import { wickets } from '../src/jobs/commentary.ts'
+import { enrich } from '../src/services/ai/match.ts'
 let mongo: MongoMemoryReplSet
 const publish = vi.fn(async () => {})
 const client = request(api(publish, async () => ({}))),
@@ -124,7 +124,7 @@ test('push lifecycle and endpoint restriction', async () => {
 })
 
 test('only opted-in push subscriptions receive a match start and result, once each', async () => {
-  const { initial, advance } = await import('../src/engine.ts')
+  const { initial, advance } = await import('../src/simulator/engine.ts')
   const keys = { auth: 'A'.repeat(22), p256dh: 'B'.repeat(87) }
   const base = 'https://updates.push.services.mozilla.com/wpush/v2/'
   for (const opt of [false, true])
@@ -156,11 +156,11 @@ test('only opted-in push subscriptions receive a match start and result, once ea
       .expect(200)
 })
 test('idempotent player upgrade, archive and delivery persistence', async () => {
-  const { Player, Game, seedRoster } = await import('../src/db.ts')
+  const { Player, Game, seedRoster } = await import('../src/config/db.ts')
   await seedRoster()
   await seedRoster()
   expect(await Player.countDocuments({ playerId: { $exists: true } })).toBe(66)
-  const { initial } = await import('../src/engine.ts')
+  const { initial } = await import('../src/simulator/engine.ts')
   const m = initial((await state()).seq, 11)
   m.innings = 2
   m.sides.push({ ...m.sides[0], team: 1, legal: 119 })
@@ -267,7 +267,10 @@ test('profile security, session, GridFS replacement and password rotation', asyn
   const upload = (b: Buffer) =>
     client.put(photo).set('Authorization', auth).set('Content-Type', 'image/png').send(b)
   await upload(Buffer.from('false image')).expect(415)
-  const png = (await import('node:fs')).readFileSync('../frontend/public/192.png')
+  const { default: sharp } = await import('sharp')
+  const png = await sharp({ create: { width: 192, height: 192, channels: 3, background: '#123456' } })
+    .png()
+    .toBuffer()
   const first = (await upload(png).expect(200)).body.avatarUrl
   await client
     .get(first)

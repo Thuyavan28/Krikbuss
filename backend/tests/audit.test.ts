@@ -3,7 +3,7 @@ import request from 'supertest'
 import { MongoMemoryReplSet } from 'mongodb-memory-server-core'
 import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
-import { api } from '../src/routes.ts'
+import { api } from '../src/routes/api.ts'
 import {
   User,
   Game,
@@ -16,10 +16,10 @@ import {
   Pick,
   Comment,
   Chat,
-} from '../src/db.ts'
-import { init, points, tick, state } from '../src/match.ts'
-import { initial, advance } from '../src/engine.ts'
-import { enrich } from '../src/ai.ts'
+} from '../src/config/db.ts'
+import { init, points, tick, state } from '../src/services/cricket/match.ts'
+import { initial, advance } from '../src/simulator/engine.ts'
+import { enrich } from '../src/services/ai/match.ts'
 import { buckets, current, rate } from '../../shared/model.ts'
 
 let db: MongoMemoryReplSet

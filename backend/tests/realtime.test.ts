@@ -6,7 +6,7 @@ import { promisify } from 'node:util'
 import { once } from 'node:events'
 import { MongoMemoryReplSet } from 'mongodb-memory-server-core'
 import { setTimeout as delay } from 'node:timers/promises'
-import { hub } from '../src/hub.ts'
+import { hub } from '../src/websocket/hub.ts'
 import {
   connect,
   disconnect,
@@ -15,8 +15,8 @@ import {
   Rank,
   Delivery,
   canBatchCollections,
-} from '../src/db.ts'
-import { init, tick, state, predict, points } from '../src/match.ts'
+} from '../src/config/db.ts'
+import { init, tick, state, predict, points } from '../src/services/cricket/match.ts'
 let mongo: MongoMemoryReplSet
 beforeAll(async () => {
   mongo = await MongoMemoryReplSet.create({ binary: { version: '8.2.6' }, replSet: { count: 1 } })
@@ -137,8 +137,8 @@ test('fresh process resumes existing MongoDB state', async () => {
       '--input-type=module',
       '-e',
       `
- import {connect,disconnect} from './src/db.ts'
- import {init,tick} from './src/match.ts'
+ import {connect,disconnect} from './src/config/db.ts'
+ import {init,tick} from './src/services/cricket/match.ts'
  await connect();await init();await tick(true);await disconnect()
  `,
     ],

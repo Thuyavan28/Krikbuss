@@ -11,11 +11,15 @@ export function liveSession(publish: Publish) {
   let timer: NodeJS.Timeout | undefined
   let pending = 0
 
-  async function deliver() {
+  async function deliver(seq?: number | { $lt: number }) {
     // A function can end during an AI call. Another session can reclaim the row.
     const leaseUntil = Date.now() + 30000
     const row = await Outbox.findOneAndUpdate(
-      { matchId: 'demo', $or: [{ leaseUntil: { $exists: false } }, { leaseUntil: { $lte: Date.now() } }] },
+      {
+        matchId: 'demo',
+        ...(seq === undefined ? {} : { seq }),
+        $or: [{ leaseUntil: { $exists: false } }, { leaseUntil: { $lte: Date.now() } }],
+      },
       { $set: { leaseUntil } },
       { sort: { seq: 1 }, returnDocument: 'after' },
     )
@@ -30,6 +34,13 @@ export function liveSession(publish: Publish) {
     await Outbox.deleteOne({ _id: row._id, leaseUntil })
   }
 
+  function dispatch(seq?: number | { $lt: number }) {
+    pending++
+    void deliver(seq)
+      .catch(() => log.warn('Live delivery pending retry'))
+      .finally(() => pending--)
+  }
+
   async function run() {
     timer = undefined
     if (!active || running) return
@@ -37,11 +48,13 @@ export function liveSession(publish: Publish) {
     let delay = interval
     try {
       const event = await tick()
-      if (event) delay = Math.max(100, event.ball.at + interval - Date.now())
-      pending++
-      void deliver()
-        .catch(() => log.warn('Live delivery pending retry'))
-        .finally(() => pending--)
+      if (event) {
+        delay = Math.max(100, event.ball.at + interval - Date.now())
+        // An expired commentary lease must not put the score one ball behind
+        // indefinitely. Keep one lane for this ball and drain older work separately.
+        dispatch(event.seq)
+        if (pending < 4) dispatch({ $lt: event.seq })
+      } else dispatch()
     } catch (error) {
       log.warn({ kind: error instanceof Error ? error.name : 'unknown' }, 'Live clock retrying')
     } finally {

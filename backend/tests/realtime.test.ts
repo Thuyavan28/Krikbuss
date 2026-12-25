@@ -1,4 +1,4 @@
-import { test, expect, afterAll, beforeAll } from 'vitest'
+import { test, expect, afterAll, beforeAll, vi } from 'vitest'
 import { createServer } from 'node:http'
 import { WebSocket } from 'ws'
 import { execFile } from 'node:child_process'
@@ -147,4 +147,43 @@ test('fresh process resumes existing MongoDB state', async () => {
   const after = await state()
   expect(after.seq).toBe(before.seq + 1)
   expect(after.cycleId).toBe(before.cycleId)
+})
+
+test('a late broadcast and a missed heartbeat update recover on the original socket', async () => {
+  const server = createServer()
+  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+  const room = await hub(server, [])
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  const start = (await state()).seq
+  const ws = new WebSocket(
+    'ws://127.0.0.1:' + (server.address() as any).port + '/ws?matchId=demo&since=' + start,
+  )
+  const received: number[] = []
+  const sync: number[] = []
+  ws.on('message', (raw) => {
+    const msg = JSON.parse(String(raw))
+    if (msg.type === 'ball') received.push(msg.seq)
+    if (msg.type === 'sync') sync.push(msg.seq)
+  })
+  try {
+    await once(ws, 'message')
+    const delayed = await tick(true)
+    await delay(1100)
+    await vi.advanceTimersByTimeAsync(20000)
+    await expect.poll(() => sync.at(-1)).toBe(start + 1)
+    await room.publish(delayed)
+    await tick(true) // publication lost between Redis subscribers
+    await room.publish(await tick(true))
+    await expect.poll(() => sync.at(-1)).toBe(start + 3)
+    await room.publish(await tick(true))
+    await expect.poll(() => received.at(-1)).toBe(start + 4)
+    expect(received).toEqual([start + 1, start + 2, start + 3, start + 4])
+    expect(ws.readyState).toBe(WebSocket.OPEN)
+  } finally {
+    ws.terminate()
+    await room.close()
+    server.close()
+    vi.useRealTimers()
+  }
 })

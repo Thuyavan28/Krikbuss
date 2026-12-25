@@ -35,10 +35,13 @@ export async function hub(server: Server, origins: string[], session?: LiveSessi
     if (e.type === 'ball') latency = Date.now() - e.ball.at
     for (const [ws, p] of clients) {
       if (e.type !== 'ball') send(ws, frame)
-      else if (p.replaying) {
+      else if (p.replaying || e.seq > p.last + 1) {
         if (e.seq <= p.last || p.buffer.has(e.seq)) continue
         if (p.buffer.size >= 512) ws.terminate()
-        else p.buffer.set(e.seq, frame)
+        else {
+          p.buffer.set(e.seq, frame)
+          if (!p.replaying) catchUp(ws, p)
+        }
       } else deliver(ws, p, e.seq, frame)
     }
   }
@@ -51,8 +54,14 @@ export async function hub(server: Server, origins: string[], session?: LiveSessi
     if (redis) await redis.publish(channel, frame)
     else broadcast(e, frame)
   }
-  async function replay(ws: WebSocket, p: Peer) {
-    const m = await state()
+  function catchUp(ws: WebSocket, p: Peer, checkpoint?: Awaited<ReturnType<typeof state>>) {
+    // Keep the transport open while the ordered replay catches up with MongoDB.
+    // New broadcasts enter the same bounded buffer used during the initial sync.
+    p.replaying = true
+    void replay(ws, p, checkpoint).catch(() => ws.terminate())
+  }
+  async function replay(ws: WebSocket, p: Peer, checkpoint?: Awaited<ReturnType<typeof state>>) {
+    const m = checkpoint ?? await state()
     if (p.last > m.seq) {
       send(ws, Buffer.from('{"type":"reset"}'))
       ws.close(1008)
@@ -126,19 +135,19 @@ export async function hub(server: Server, origins: string[], session?: LiveSessi
     if (!clients.size) return
     const m = await state().catch(() => null)
     for (const [ws, p] of clients) {
-      if (!p.alive || (!p.replaying && m && m.seq > p.last && Date.now() - m.updatedAt > 1000))
-        ws.terminate()
+      if (!p.alive) ws.terminate()
       else {
         p.alive = false
         ws.ping()
+        if (!p.replaying && m && m.seq > p.last && Date.now() - m.updatedAt > 1000)
+          catchUp(ws, p, m)
       }
     }
   }, 20000).unref()
   sub?.on('error', () => log.warn('Live feed subscription unavailable'))
-  sub?.on('reconnecting', () => {
-    log.warn('Redis reconnecting')
-    for (const ws of clients.keys()) ws.terminate()
-  })
+  // Redis restores subscriptions on reconnect. Repair any missed sequences on
+  // the next broadcast or heartbeat instead of disconnecting every browser.
+  sub?.on('reconnecting', () => log.warn('Redis reconnecting'))
   return {
     publish,
     metrics: () => ({ clients: clients.size, latency }),

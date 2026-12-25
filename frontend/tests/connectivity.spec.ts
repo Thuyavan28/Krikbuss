@@ -1,6 +1,25 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type WebSocketRoute } from '@playwright/test'
 
 test.use({ viewport: { width: 360, height: 690 } })
+
+test('brief socket rollover is quiet while a sustained outage is reported', async ({ page }) => {
+  const sockets: WebSocketRoute[] = []
+  await page.routeWebSocket(/\/ws\?/, (ws) => {
+    sockets.push(ws)
+    if (sockets.length <= 2) ws.connectToServer()
+  })
+  await page.goto('/scorecard')
+  const live = page.locator('.hero .on')
+  await expect(live).toBeVisible()
+  await sockets[0].close()
+  await expect(live).toHaveCount(0)
+  await expect(page.locator('.banner')).toHaveCount(0)
+  await expect(live).toBeVisible()
+  await expect(page.getByText('Reconnected', { exact: true })).toHaveCount(0)
+  await sockets[1].close()
+  await expect(page.locator('.banner')).toContainText('Reconnecting', { timeout: 7000 })
+  await expect(page.locator('.scorecard')).toBeVisible()
+})
 
 test('Google actions stay above email, handle a delayed frame and resume without losing input', async ({
   page,
@@ -14,8 +33,11 @@ test('Google actions stay above email, handle a delayed frame and resume without
     route.fulfill({
       contentType: 'application/javascript',
       body: `window.google={accounts:{id:{
-        initialize(){},
+        initialize(config){
+          if(config.auto_select!==false || config.button_auto_select!==false) throw Error('Auto select')
+        },
         renderButton(el,options){
+          if(options.size!=='medium') throw Error('Account preview must be disabled')
           const frame=document.createElement('iframe')
           frame.title=options.text
           frame.style.height='0px'

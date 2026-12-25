@@ -12,6 +12,7 @@ type Identity = {
     client_id: string
     ux_mode: 'popup'
     auto_select: false
+    button_auto_select: false
     callback: (r: Credential) => void
   }): void
   renderButton(target: HTMLElement, options: Record<string, unknown>): void
@@ -138,6 +139,7 @@ export function GoogleButton({ signup, done }: { signup: boolean; done: (s: Sess
               client_id: clientId!,
               ux_mode: 'popup',
               auto_select: false,
+              button_auto_select: false,
               callback: (r) => handleCredential?.(r),
             })
             configuredFor = clientId!
@@ -163,7 +165,8 @@ export function GoogleButton({ signup, done }: { signup: boolean; done: (s: Sess
               id.renderButton(target, {
                 type: 'standard',
                 theme: 'outline',
-                size: 'large',
+                // Google only personalizes large standard buttons. Keep accounts in the chooser.
+                size: 'medium',
                 text: signup ? 'signup_with' : 'signin_with',
                 width,
                 click_listener: () => err(''),

@@ -30,9 +30,25 @@ export async function start() {
   else patch({ restoring: false, issue: 'Offline' })
   const old = await get<Snapshot>('demo').catch(() => null)
   if (old?.match && old.balls) patch({ snapshot: old })
+  let warning: number | undefined
+  function clearWarning() {
+    clearTimeout(warning)
+    warning = undefined
+  }
+  function reconnecting() {
+    if (!navigator.onLine || !read().snapshot) {
+      clearWarning()
+      patch({ connected: false, issue: navigator.onLine ? 'Reconnecting' : 'Offline' })
+      return
+    }
+    // Stop live actions immediately, but avoid flashing a banner for a short socket rollover.
+    patch({ connected: false, issue: read().issue === 'Offline' ? '' : read().issue })
+    if (warning === undefined)
+      warning = window.setTimeout(() => patch({ issue: 'Reconnecting' }), 4000)
+  }
   function retry() {
     generation++
-    patch({ connected: false, issue: navigator.onLine ? 'Reconnecting' : 'Offline' })
+    reconnecting()
     clearTimeout(timer)
     if (!navigator.onLine) return
     timer = window.setTimeout(
@@ -138,7 +154,7 @@ export async function start() {
         })
         if (missed.some((b) => b.wicket || b.end) || s.match.cycleId !== e.match.cycleId)
           patch({ alertDot: read().sheet !== 'Notifications' })
-        if (tries && missed.length) notify('Reconnected · ' + missed.length + ' deliveries recovered')
+        clearWarning()
         missed = []
         tries = 0
         patch({ connected: true, issue: '' })
@@ -170,7 +186,7 @@ export async function start() {
     retry()
   })
   window.addEventListener('online', () => {
-    patch({ issue: 'Reconnecting' })
+    reconnecting()
     void restoreAccount()
     void connect()
   })
